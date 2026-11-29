@@ -37,9 +37,13 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Universal binary so the bundle matches Unity 6 standalone builds on both Apple Silicon
+# and Intel Macs (-arch flags require the arm64 + x86_64 SDK slices from Xcode).
 clang++ -std=c++17 -dynamiclib -fobjc-arc \
+  -arch arm64 -arch x86_64 \
   -framework Cocoa \
   -framework CoreGraphics \
+  -framework QuartzCore \
   -framework ApplicationServices \
   -o "$BUNDLE/Contents/MacOS/PetMac" \
   PetMac.mm

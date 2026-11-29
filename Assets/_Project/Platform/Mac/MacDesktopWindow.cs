@@ -40,9 +40,13 @@ namespace Xiaosu.Platform.Mac
         [DllImport("PetMac", CallingConvention = CallingConvention.Cdecl)]
         private static extern void petmac_set_frame(double x, double y, double width, double height);
 
+        [DllImport("PetMac", CallingConvention = CallingConvention.Cdecl)]
+        private static extern void petmac_set_always_on_top(int enabled);
+
         private DesktopWindowSettings _settings = new DesktopWindowSettings();
         private bool _ready;
         private bool _clickThrough = true;
+        private bool _alwaysOnTop = true;
 
         public event Action<DesktopWindowEvent> StateChanged;
 
@@ -81,6 +85,7 @@ namespace Xiaosu.Platform.Mac
                 }
 
                 _ready = true;
+                petmac_set_always_on_top(_alwaysOnTop ? 1 : 0);
             }
             catch (Exception exception)
             {
@@ -116,7 +121,17 @@ namespace Xiaosu.Platform.Mac
 
         public void SetAlwaysOnTop(bool enabled)
         {
-            // The native plugin sets the floating window level in petmac_setup.
+            _alwaysOnTop = enabled;
+            if (!_ready) return;
+
+            try
+            {
+                petmac_set_always_on_top(enabled ? 1 : 0);
+            }
+            catch (Exception exception)
+            {
+                LogError("petmac_set_always_on_top failed: " + exception.Message);
+            }
         }
 
         public void SetClickThrough(bool enabled)
@@ -125,10 +140,6 @@ namespace Xiaosu.Platform.Mac
             if (!_ready) return;
             if (!enabled) petmac_set_interactive(1);
         }
-
-        public void BeginDrag() { }
-
-        public void EndDrag() { }
 
         public void Dispose()
         {

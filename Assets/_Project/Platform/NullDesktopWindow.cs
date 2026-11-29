@@ -28,10 +28,6 @@ namespace Xiaosu.Platform
 
         public void SetClickThrough(bool enabled) { }
 
-        public void BeginDrag() { }
-
-        public void EndDrag() { }
-
         public void Dispose()
         {
             _initialized = false;

@@ -1,8 +1,8 @@
 {
-  "name": "Xiaosu.Platform.Editor",
+  "name": "Xiaosu.Bootstrap.Editor",
   "references": [
-    "Xiaosu.Platform",
-    "Xiaosu.Bootstrap"
+    "Xiaosu.Bootstrap",
+    "Xiaosu.Platform"
   ],
   "includePlatforms": [
     "Editor"

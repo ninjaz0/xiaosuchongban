@@ -5,13 +5,14 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using Xiaosu.Bootstrap;
 
-namespace Xiaosu.Platform.Editor
+namespace Xiaosu.Bootstrap.Editor
 {
     /// <summary>
     /// Builds the FUMI-45 DesktopPetDemo scene with the Windows transparency settings
     /// (D3D11 only, BitBlt model) without changing the BaselineDemo/FUMI-42 build defaults.
+    /// Lives in the Bootstrap editor assembly: the build script belongs to the Unity host
+    /// layer and must not make Xiaosu.Platform.Editor depend on Xiaosu.Bootstrap.
     /// </summary>
     public static class DesktopPetBuild
     {
@@ -30,7 +31,12 @@ namespace Xiaosu.Platform.Editor
         [MenuItem("Xiaosu/FUMI-45/Build Windows Desktop Pet")]
         public static void BuildWindows()
         {
-            EnsureDemoScene(false);
+            if (!EnsureDemoScene(false))
+            {
+                Debug.LogWarning("[Xiaosu.FUMI-45] Build cancelled: the open scene was not saved.");
+                return;
+            }
+
             EnsurePlaceholderMaterial();
 
             bool oldDefaultApis = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64);
@@ -84,7 +90,18 @@ namespace Xiaosu.Platform.Editor
 
                 if (summary.result != BuildResult.Succeeded)
                 {
-                    EditorApplication.Exit(1);
+                    // Only batch/CI runs may terminate the process; quitting the Editor from
+                    // an interactive menu action would discard the developer's unsaved work.
+                    if (Application.isBatchMode)
+                    {
+                        EditorApplication.Exit(1);
+                    }
+                    else
+                    {
+                        Debug.LogError(
+                            "[Xiaosu.FUMI-45] Build failed: " + summary.result +
+                            ". See the Build Report for details.");
+                    }
                 }
             }
             finally
@@ -105,9 +122,18 @@ namespace Xiaosu.Platform.Editor
             }
         }
 
-        private static void EnsureDemoScene(bool force)
+        /// <summary>
+        /// Returns false only when an interactive user declined to save the open scene.
+        /// </summary>
+        private static bool EnsureDemoScene(bool force)
         {
-            if (!force && AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null) return;
+            if (!force && AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null) return true;
+
+            if (!Application.isBatchMode &&
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return false;
+            }
 
             if (!AssetDatabase.IsValidFolder(SceneFolder))
             {
@@ -125,6 +151,7 @@ namespace Xiaosu.Platform.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Xiaosu.FUMI-45] Created " + ScenePath);
+            return true;
         }
 
         private static void EnsurePlaceholderMaterial()

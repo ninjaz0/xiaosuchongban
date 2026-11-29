@@ -1,12 +1,21 @@
 #import <Cocoa/Cocoa.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <QuartzCore/QuartzCore.h>
+#import <QuartzCore/CAMetalLayer.h>
+#import <objc/runtime.h>
 #include <string.h>
 #include <unistd.h>
 #include "PetMac.h"
 
 static NSWindow* sWindow = nil;
 static char sLastError[256] = {0};
+
+// The pet gets a throwaway subclass instead of patching Unity's shared NSWindow class:
+// class_replaceMethod on the shared class would leak into every other window created by
+// the player for the rest of the process.
+static Class sOriginalWindowClass = Nil;
+static Class sPetWindowClass = Nil;
 
 static void SetError(const char* message)
 {
@@ -46,12 +55,75 @@ static NSWindow* FindWindow(void)
 static BOOL PetCanBecomeKey(id self, SEL _cmd) { return NO; }
 static BOOL PetCanBecomeMain(id self, SEL _cmd) { return NO; }
 
+// BOOL is `bool` ("B@:") on arm64 and `signed char` ("c@:") on x86_64, so copy the type
+// encoding from the superclass method instead of hardcoding one ABI.
+static Class EnsurePetWindowClass(Class baseClass)
+{
+    if (sPetWindowClass != Nil) return sPetWindowClass;
+
+    Class existing = objc_getClass("XiaosuPetWindow");
+    if (existing != Nil)
+    {
+        sPetWindowClass = existing;
+        return existing;
+    }
+
+    Class subclass = objc_allocateClassPair(baseClass, "XiaosuPetWindow", 0);
+    if (subclass == Nil) return Nil;
+
+    Method keyMethod = class_getInstanceMethod(baseClass, @selector(canBecomeKeyWindow));
+    Method mainMethod = class_getInstanceMethod(baseClass, @selector(canBecomeMainWindow));
+    const char* keyTypes = keyMethod != NULL ? method_getTypeEncoding(keyMethod) : "B@:";
+    const char* mainTypes = mainMethod != NULL ? method_getTypeEncoding(mainMethod) : "B@:";
+
+    class_addMethod(subclass, @selector(canBecomeKeyWindow), (IMP)PetCanBecomeKey, keyTypes);
+    class_addMethod(subclass, @selector(canBecomeMainWindow), (IMP)PetCanBecomeMain, mainTypes);
+
+    objc_registerClassPair(subclass);
+    sPetWindowClass = subclass;
+    return subclass;
+}
+
 static void MakeNonActivating(NSWindow* window)
 {
     // Unity creates a plain NSWindow; NSPanel-only nonactivating styles do not apply.
-    Class cls = object_getClass(window);
-    class_replaceMethod(cls, @selector(canBecomeKeyWindow), (IMP)PetCanBecomeKey, "c@:");
-    class_replaceMethod(cls, @selector(canBecomeMainWindow), (IMP)PetCanBecomeMain, "c@:");
+    if (window == nil) return;
+
+    Class current = object_getClass(window);
+    if (sPetWindowClass != Nil && current == sPetWindowClass) return;
+
+    Class subclass = EnsurePetWindowClass(current);
+    if (subclass == Nil)
+    {
+        SetError("objc_allocateClassPair failed");
+        return;
+    }
+
+    if (sOriginalWindowClass == Nil) sOriginalWindowClass = current;
+    object_setClass(window, subclass);
+}
+
+// Unity's Metal standalone view is backed by a CAMetalLayer that is opaque by default, so
+// a transparent NSWindow still composites black unless the layer is cleared as well.
+static void MakeContentLayerTransparent(NSWindow* window)
+{
+    if (window == nil) return;
+
+    NSView* content = window.contentView;
+    if (content == nil) return;
+
+    CALayer* layer = content.layer;
+    if (layer == nil) return; // Created once Unity starts rendering; retried per tick.
+
+    layer.opaque = NO;
+    layer.backgroundColor = [NSColor clearColor].CGColor;
+
+    if ([layer isKindOfClass:[CAMetalLayer class]])
+    {
+        CAMetalLayer* metalLayer = (CAMetalLayer*)layer;
+        metalLayer.opaque = NO;
+        metalLayer.backgroundColor = [NSColor clearColor].CGColor;
+    }
 }
 
 static void FillRect(PetRect* out, CGRect rect)
@@ -148,6 +220,8 @@ int petmac_setup(void)
          NSWindowCollectionBehaviorFullScreenAuxiliary |
          NSWindowCollectionBehaviorStationary)];
 
+    MakeContentLayerTransparent(window);
+
     [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
     MakeNonActivating(window);
 
@@ -157,6 +231,12 @@ int petmac_setup(void)
 
 void petmac_shutdown(void)
 {
+    if (sWindow != nil && sOriginalWindowClass != Nil &&
+        object_getClass(sWindow) == sPetWindowClass)
+    {
+        object_setClass(sWindow, sOriginalWindowClass);
+    }
+
     sWindow = nil;
 }
 
@@ -165,11 +245,22 @@ void petmac_set_interactive(int interactive)
     NSWindow* window = FindWindow();
     if (window == nil) return;
 
+    // Cheap and idempotent: the Metal layer may only exist after the first rendered frame.
+    MakeContentLayerTransparent(window);
+
     BOOL ignore = interactive ? NO : YES;
     if (window.ignoresMouseEvents != ignore)
     {
         [window setIgnoresMouseEvents:ignore];
     }
+}
+
+void petmac_set_always_on_top(int enabled)
+{
+    NSWindow* window = FindWindow();
+    if (window == nil) return;
+
+    [window setLevel:(enabled ? NSFloatingWindowLevel : NSNormalWindowLevel)];
 }
 
 void petmac_get_cursor(double* x, double* y)

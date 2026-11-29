@@ -42,6 +42,7 @@ namespace Xiaosu.Platform.Windows
         internal const uint WM_LBUTTONUP = 0x0202;
         internal const uint WM_RBUTTONDOWN = 0x0204;
         internal const uint WM_HOTKEY = 0x0312;
+        internal const uint WM_DPICHANGED = 0x02E0;
 
         internal const int HTCLIENT = 1;
         internal const int MA_NOACTIVATE = 3;
@@ -172,6 +173,9 @@ namespace Xiaosu.Platform.Windows
         [DllImport("gdi32.dll")]
         internal static extern IntPtr CreateEllipticRgn(
             int nLeftRect, int nTopRect, int nRightRect, int nBottomRect);
+
+        [DllImport("gdi32.dll", SetLastError = true)]
+        internal static extern bool DeleteObject(IntPtr hObject);
 
         [DllImport("user32.dll")]
         internal static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);

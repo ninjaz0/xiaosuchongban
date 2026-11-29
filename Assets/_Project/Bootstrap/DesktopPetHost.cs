@@ -21,6 +21,7 @@ namespace Xiaosu.Bootstrap
         private IDesktopWindowOverlay _overlay;
         private Camera _camera;
         private MeshRenderer _renderer;
+        private Mesh _mesh;
         private Material _material;
         private Color _baseColor;
         private Vector3 _baseLocalPosition;
@@ -45,7 +46,9 @@ namespace Xiaosu.Bootstrap
 
         private IEnumerator InitializeAfterWindowSettles()
         {
-#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+#if (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
+            // Both desktop backends expect a small borderless windowed player; the native
+            // plugin only restyles a window it can find.
             int pixels = DesktopWindowMetrics.DipToPixels(WindowSizeDip);
             Screen.fullScreenMode = FullScreenMode.Windowed;
             Screen.SetResolution(pixels, pixels, false);
@@ -128,7 +131,8 @@ namespace Xiaosu.Bootstrap
             _baseLocalPosition = go.transform.localPosition;
 
             var filter = go.AddComponent<MeshFilter>();
-            filter.mesh = BuildDiscMesh(DiscRadiusWorld, 96);
+            _mesh = BuildDiscMesh(DiscRadiusWorld, 96);
+            filter.sharedMesh = _mesh;
 
             _renderer = go.AddComponent<MeshRenderer>();
             _renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -219,6 +223,14 @@ namespace Xiaosu.Bootstrap
             {
                 Destroy(_material);
                 _material = null;
+            }
+
+            // BuildDiscMesh creates a runtime Mesh (native memory); it is not owned by the
+            // scene asset and must be destroyed explicitly.
+            if (_mesh != null)
+            {
+                Destroy(_mesh);
+                _mesh = null;
             }
         }
 

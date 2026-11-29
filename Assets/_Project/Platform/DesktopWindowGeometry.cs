@@ -19,6 +19,21 @@ namespace Xiaosu.Platform
             return Math.Abs(info.Rect.Top - petDiscBottom) <= tolerancePixels;
         }
 
+        /// <summary>
+        /// True when any higher Z-order rect covers <paramref name="point"/>. Used instead of
+        /// WindowFromPoint so a topmost pet window (or a click-through-disabled own window)
+        /// cannot mask the real target.
+        /// </summary>
+        public static bool IsOccluded(System.Collections.Generic.IList<WindowRect> higherWindows, WindowPoint point)
+        {
+            if (higherWindows == null) return false;
+            for (int i = 0; i < higherWindows.Count; i++)
+            {
+                if (higherWindows[i].Contains(point)) return true;
+            }
+            return false;
+        }
+
         public static int ClampAnchor(int anchorX, int targetWidth)
         {
             if (targetWidth < 0) targetWidth = 0;

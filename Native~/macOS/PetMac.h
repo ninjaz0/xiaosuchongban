@@ -23,6 +23,9 @@ void petmac_shutdown(void);
 // Toggles NSWindow.ignoresMouseEvents. Only changes when the value differs.
 void petmac_set_interactive(int interactive);
 
+// Switches between NSFloatingWindowLevel (1) and NSNormalWindowLevel (0).
+void petmac_set_always_on_top(int enabled);
+
 // Cursor in CoreGraphics global points.
 void petmac_get_cursor(double* x, double* y);
 

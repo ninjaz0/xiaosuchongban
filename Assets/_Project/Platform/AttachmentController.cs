@@ -1,8 +1,12 @@
 using System;
 
-namespace Xiaosu.Platform.Windows
+namespace Xiaosu.Platform
 {
-    /// <summary>Free / Attached / Falling state machine for the Windows overlay.</summary>
+    /// <summary>
+    /// Free / Attached / Falling state machine shared by desktop backends. Talks to the
+    /// window and desktop only through <see cref="IAttachmentWindow"/> and
+    /// <see cref="IAttachmentTracker"/>, so it is platform-agnostic and unit-testable.
+    /// </summary>
     internal sealed class AttachmentController
     {
         private enum State
@@ -12,8 +16,8 @@ namespace Xiaosu.Platform.Windows
             Falling
         }
 
-        private readonly WindowsDesktopWindow _window;
-        private readonly WindowTracker _tracker;
+        private readonly IAttachmentWindow _window;
+        private readonly IAttachmentTracker _tracker;
         private readonly DesktopWindowSettings _settings;
         private readonly Action<DesktopWindowEvent> _raise;
 
@@ -33,14 +37,14 @@ namespace Xiaosu.Platform.Windows
         private int _fallEndY;
 
         public AttachmentController(
-            WindowsDesktopWindow window,
-            WindowTracker tracker,
+            IAttachmentWindow window,
+            IAttachmentTracker tracker,
             DesktopWindowSettings settings,
             Action<DesktopWindowEvent> raise)
         {
             _window = window;
             _tracker = tracker;
-            _settings = settings;
+            _settings = settings ?? new DesktopWindowSettings();
             _raise = raise;
         }
 
@@ -84,14 +88,14 @@ namespace Xiaosu.Platform.Windows
         {
             WindowRect windowRect;
             WindowRect client;
+            WindowPoint clientOrigin;
             if (!_window.TryGetWindowRect(out windowRect) ||
-                !_window.TryGetClientRect(out client))
+                !_window.TryGetClientRect(out client) ||
+                !_window.TryGetClientOrigin(out clientOrigin))
             {
                 return;
             }
 
-            var clientOrigin = new NativeMethods.POINT { X = 0, Y = 0 };
-            if (!NativeMethods.ClientToScreen(_window.Hwnd, ref clientOrigin)) return;
             if (client.Width <= 0 || client.Height <= 0) return;
 
             int petCenterX = clientOrigin.X + client.Width / 2;
@@ -144,7 +148,7 @@ namespace Xiaosu.Platform.Windows
             }
 
             WindowRect work;
-            if (NativeMethods.IsZoomed(_target.Hwnd) ||
+            if (_tracker.IsTargetZoomed(_target) ||
                 !_tracker.TryGetWorkArea(_target.Hwnd, out work) ||
                 targetRect.Top <= work.Top + 2)
             {
@@ -169,15 +173,10 @@ namespace Xiaosu.Platform.Windows
         {
             WindowRect windowRect;
             WindowRect client;
+            WindowPoint clientOrigin;
             if (!_window.TryGetWindowRect(out windowRect) ||
-                !_window.TryGetClientRect(out client))
-            {
-                _state = State.Free;
-                return;
-            }
-
-            var clientOrigin = new NativeMethods.POINT { X = 0, Y = 0 };
-            if (!NativeMethods.ClientToScreen(_window.Hwnd, ref clientOrigin))
+                !_window.TryGetClientRect(out client) ||
+                !_window.TryGetClientOrigin(out clientOrigin))
             {
                 _state = State.Free;
                 return;

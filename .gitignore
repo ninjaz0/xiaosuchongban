@@ -39,3 +39,7 @@ LocalConfig/
 # Local model caches; approved redistribution must be handled explicitly
 ModelCache/
 models-local/
+
+# Native macOS plugin build output (source + build script are committed, binaries are not)
+Native~/macOS/build/
+Assets/Plugins/macOS/PetMac.bundle*

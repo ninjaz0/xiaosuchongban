@@ -10,7 +10,7 @@ namespace Xiaosu.Platform.Windows
     /// circular SetWindowRgn click-through, raw Win32 drag, and top-edge attach/follow/fall.
     /// Pure C# (no UnityEngine) so it can live in Xiaosu.Platform.
     /// </summary>
-    internal sealed class WindowsDesktopWindow : IDesktopWindowOverlay
+    internal sealed class WindowsDesktopWindow : IDesktopWindowOverlay, IAttachmentWindow
     {
         private IntPtr _hwnd;
         private IntPtr _oldWndProc;
@@ -30,7 +30,7 @@ namespace Xiaosu.Platform.Windows
         private long _originalExStyle;
         private int _regionWidth;
         private int _regionHeight;
-        private int _lastRegionTick;
+        private int _lastStyleCheckTick;
 
         public event Action<DesktopWindowEvent> StateChanged;
 
@@ -138,16 +138,6 @@ namespace Xiaosu.Platform.Windows
             else RemoveRegion();
         }
 
-        public void BeginDrag()
-        {
-            // The Windows backend drives drags from its own WndProc/cursor loop.
-        }
-
-        public void EndDrag()
-        {
-            // The Windows backend drives drags from its own WndProc/cursor loop.
-        }
-
         public void MoveTo(int x, int y)
         {
             if (_hwnd == IntPtr.Zero) return;
@@ -179,6 +169,18 @@ namespace Xiaosu.Platform.Windows
             return true;
         }
 
+        public bool TryGetClientOrigin(out WindowPoint origin)
+        {
+            origin = default(WindowPoint);
+            if (_hwnd == IntPtr.Zero) return false;
+
+            var clientOrigin = new NativeMethods.POINT { X = 0, Y = 0 };
+            if (!NativeMethods.ClientToScreen(_hwnd, ref clientOrigin)) return false;
+
+            origin = new WindowPoint(clientOrigin.X, clientOrigin.Y);
+            return true;
+        }
+
         public void Dispose()
         {
             if (_hwnd == IntPtr.Zero) return;
@@ -192,33 +194,47 @@ namespace Xiaosu.Platform.Windows
             _attachment = null;
             _tracker = null;
 
-            if (_settings.EnableQuitHotkey)
+            // The player window may already be gone (app quitting via the OS). All the
+            // style/region calls below would fail on a stale HWND, so only restore when
+            // the window still exists.
+            bool windowAlive = NativeMethods.IsWindow(_hwnd);
+            if (!windowAlive)
+            {
+                LogWarning("Dispose: player window already destroyed; skipping style restore.");
+            }
+
+            if (windowAlive && _settings.EnableQuitHotkey)
             {
                 NativeMethods.UnregisterHotKey(_hwnd, _settings.QuitHotkeyId);
             }
 
-            if (_oldWndProc != IntPtr.Zero)
+            if (windowAlive && _oldWndProc != IntPtr.Zero)
             {
                 NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWLP_WNDPROC, _oldWndProc);
-                _oldWndProc = IntPtr.Zero;
             }
+            _oldWndProc = IntPtr.Zero;
 
-            NativeMethods.SetWindowRgn(_hwnd, IntPtr.Zero, true);
-            NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_STYLE, new IntPtr(_originalStyle));
-            NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(_originalExStyle));
-            NativeMethods.SetWindowPos(
-                _hwnd,
-                NativeMethods.HWND_NOTOPMOST,
-                0, 0, 0, 0,
-                NativeMethods.SWP_NOMOVE |
-                NativeMethods.SWP_NOSIZE |
-                NativeMethods.SWP_FRAMECHANGED |
-                NativeMethods.SWP_NOACTIVATE);
+            if (windowAlive)
+            {
+                NativeMethods.SetWindowRgn(_hwnd, IntPtr.Zero, true);
+                NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_STYLE, new IntPtr(_originalStyle));
+                NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(_originalExStyle));
+                NativeMethods.SetWindowPos(
+                    _hwnd,
+                    NativeMethods.HWND_NOTOPMOST,
+                    0, 0, 0, 0,
+                    NativeMethods.SWP_NOMOVE |
+                    NativeMethods.SWP_NOSIZE |
+                    NativeMethods.SWP_FRAMECHANGED |
+                    NativeMethods.SWP_NOACTIVATE);
+            }
 
             GC.KeepAlive(_wndProc);
             _wndProc = null;
             _initialized = false;
             _hwnd = IntPtr.Zero;
+            _regionWidth = 0;
+            _regionHeight = 0;
             StateChanged = null;
         }
 
@@ -379,8 +395,15 @@ namespace Xiaosu.Platform.Windows
                 return;
             }
 
-            // On success the system owns the region; do not DeleteObject it.
-            NativeMethods.SetWindowRgn(_hwnd, region, true);
+            // On success the system owns the region and will delete it. On failure we
+            // still own it and must release the GDI handle or it leaks on every retry.
+            if (NativeMethods.SetWindowRgn(_hwnd, region, true) == 0)
+            {
+                NativeMethods.DeleteObject(region);
+                LogError("SetWindowRgn failed; region released.");
+                return;
+            }
+
             _regionWidth = width;
             _regionHeight = height;
         }
@@ -396,31 +419,58 @@ namespace Xiaosu.Platform.Windows
         {
             if (_hwnd == IntPtr.Zero) return;
 
-            long style = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_STYLE).ToInt64();
-            long exStyle = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
-            long requiredEx = NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOOLWINDOW;
-            if (_alwaysOnTop) requiredEx |= NativeMethods.WS_EX_TOPMOST;
+            // Styles are polled at 1 Hz because other apps can reset them; the hit region
+            // itself is only rebuilt when the client size actually changed or a style
+            // reset forced a redraw. Rebuilding every tick made SetWindowRgn repaint the
+            // window once per second.
+            int now = Environment.TickCount;
+            bool styleCheckDue = _lastStyleCheckTick == 0 || now - _lastStyleCheckTick >= 1000;
+            if (styleCheckDue) _lastStyleCheckTick = now;
 
-            bool styleLost =
-                (style & (NativeMethods.WS_CAPTION | NativeMethods.WS_THICKFRAME)) != 0 ||
-                (exStyle & requiredEx) != requiredEx;
-            if (styleLost)
+            bool styleLost = false;
+            if (styleCheckDue)
             {
-                ApplyStyles();
-                ApplyDwm();
-            }
+                long style = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_STYLE).ToInt64();
+                long exStyle = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
+                long requiredEx = NativeMethods.WS_EX_NOACTIVATE | NativeMethods.WS_EX_TOOLWINDOW;
+                if (_alwaysOnTop) requiredEx |= NativeMethods.WS_EX_TOPMOST;
 
-            if (!_clickThrough) return;
+                styleLost =
+                    (style & (NativeMethods.WS_CAPTION | NativeMethods.WS_THICKFRAME)) != 0 ||
+                    (exStyle & requiredEx) != requiredEx;
+                if (styleLost)
+                {
+                    ApplyStyles();
+                    ApplyDwm();
+                }
+            }
 
             NativeMethods.RECT client;
             if (!NativeMethods.GetClientRect(_hwnd, out client)) return;
 
-            int now = Environment.TickCount;
-            bool regionCheck = _lastRegionTick == 0 || now - _lastRegionTick >= 1000;
-            if (regionCheck) _lastRegionTick = now;
+            // Unity can re-apply its own (frame-inclusive) window size a frame after
+            // Screen.SetResolution, which leaves the pet window non-square and stretches
+            // the disc. Re-assert the DIP footprint whenever it drifts.
+            int expected = (int)Math.Round(_settings.WindowSizeDip * DpiScale);
+            if (expected > 0 && (client.Width != expected || client.Height != expected))
+            {
+                Log(string.Format(
+                    "enforcing client size {0}x{1} (was {2}x{3})",
+                    expected, expected, client.Width, client.Height));
+                StabilizeClientSize();
+                if (!NativeMethods.GetClientRect(_hwnd, out client)) return;
+            }
+
+            if (!_clickThrough) return;
+
+            if (client.Width != _regionWidth || client.Height != _regionHeight)
+            {
+                Log(string.Format(
+                    "client size changed {0}x{1} -> {2}x{3}",
+                    _regionWidth, _regionHeight, client.Width, client.Height));
+            }
 
             if (styleLost ||
-                regionCheck ||
                 client.Width != _regionWidth ||
                 client.Height != _regionHeight)
             {
@@ -505,6 +555,10 @@ namespace Xiaosu.Platform.Windows
                     // The window region already rejects points outside the pet.
                     return (IntPtr)NativeMethods.HTCLIENT;
 
+                case NativeMethods.WM_DPICHANGED:
+                    HandleDpiChanged(wParam, lParam);
+                    return IntPtr.Zero;
+
                 case NativeMethods.WM_LBUTTONDOWN:
                     if (_input != null)
                     {
@@ -534,6 +588,39 @@ namespace Xiaosu.Platform.Windows
 
             if (_oldWndProc == IntPtr.Zero) return IntPtr.Zero;
             return NativeMethods.CallWindowProc(_oldWndProc, hWnd, msg, wParam, lParam);
+        }
+
+        /// <summary>
+        /// Keeps the DIP footprint (and therefore the hit region) correct when the pet is
+        /// dragged to a monitor with a different scale factor.
+        /// </summary>
+        private void HandleDpiChanged(IntPtr wParam, IntPtr lParam)
+        {
+            if (_hwnd == IntPtr.Zero) return;
+
+            int newDpi = (int)(wParam.ToInt64() & 0xFFFF);
+            if (newDpi > 0) _dpi = (uint)newDpi;
+
+            if (lParam != IntPtr.Zero)
+            {
+                var suggested = (NativeMethods.RECT)Marshal.PtrToStructure(
+                    lParam, typeof(NativeMethods.RECT));
+                NativeMethods.SetWindowPos(
+                    _hwnd,
+                    IntPtr.Zero,
+                    suggested.Left, suggested.Top, suggested.Width, suggested.Height,
+                    NativeMethods.SWP_NOZORDER |
+                    NativeMethods.SWP_NOACTIVATE |
+                    NativeMethods.SWP_NOOWNERZORDER);
+            }
+
+            StabilizeClientSize();
+
+            _regionWidth = 0;
+            _regionHeight = 0;
+            if (_clickThrough) ApplyRegion();
+
+            Log("WM_DPICHANGED dpi=" + _dpi + " scale=" + DpiScale);
         }
 
         private void OnAttachmentEvent(DesktopWindowEvent windowEvent)

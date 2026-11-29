@@ -18,14 +18,6 @@ namespace Xiaosu.Platform
 
         void Tick(float deltaTime);
 
-        /// <summary>
-        /// Starts/ends a drag initiated by the host instead of the native pointer loop.
-        /// The Windows implementation also handles raw mouse input internally.
-        /// </summary>
-        void BeginDrag();
-
-        void EndDrag();
-
         event Action<DesktopWindowEvent> StateChanged;
     }
 }

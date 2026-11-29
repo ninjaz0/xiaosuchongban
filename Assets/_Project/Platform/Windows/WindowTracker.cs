@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Xiaosu.Platform.Windows
 {
-    internal sealed class WindowTracker
+    internal sealed class WindowTracker : IAttachmentTracker
     {
         private static readonly HashSet<string> ShellClasses = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -70,14 +70,9 @@ namespace Xiaosu.Platform.Windows
             return true;
         }
 
-        public bool TryGetWindowAtPoint(WindowPoint point, out WindowInfo info)
+        public bool IsTargetZoomed(WindowInfo target)
         {
-            info = default(WindowInfo);
-            var nativePoint = new NativeMethods.POINT { X = point.X, Y = point.Y };
-            IntPtr hwnd = NativeMethods.WindowFromPoint(nativePoint);
-            if (hwnd == IntPtr.Zero) return false;
-            hwnd = NativeMethods.GetAncestor(hwnd, NativeMethods.GA_ROOT);
-            return TryGetWindow(hwnd, out info);
+            return target.Hwnd != IntPtr.Zero && NativeMethods.IsZoomed(target.Hwnd);
         }
 
         public bool TryFindTopEdgeTarget(
@@ -92,6 +87,13 @@ namespace Xiaosu.Platform.Windows
             bool found = false;
             int bestDistance = int.MaxValue;
             WindowInfo best = default(WindowInfo);
+
+            // Z-order walk from top to bottom. Rectangles of every visible, non-cloaked
+            // top-level window already visited (i.e. above the candidate) act as occluders.
+            // This works with click-through disabled, unlike WindowFromPoint, which would
+            // hit our own topmost pet window instead of the real target.
+            var higherWindows = new List<WindowRect>(32);
+            var probe = new WindowPoint(petDiscBottom.X, petDiscBottom.Y);
 
             IntPtr hwnd = NativeMethods.GetTopWindow(IntPtr.Zero);
             while (hwnd != IntPtr.Zero)
@@ -108,11 +110,10 @@ namespace Xiaosu.Platform.Windows
                         if (TryGetWorkArea(info.Hwnd, out work) &&
                             info.Rect.Top > work.Top + 2)
                         {
-                            int probeY = Math.Max(info.Rect.Top + 4, petDiscBottom.Y + 4);
-                            var probe = new WindowPoint(petDiscBottom.X, probeY);
-                            WindowInfo under;
-                            if (TryGetWindowAtPoint(probe, out under) &&
-                                under.Hwnd == info.Hwnd)
+                            // Probe just below the candidate's top edge; previously
+                            // visited windows cover it if the candidate is behind them.
+                            probe.Y = info.Rect.Top + 2;
+                            if (!DesktopWindowGeometry.IsOccluded(higherWindows, probe))
                             {
                                 int distance = Math.Abs(info.Rect.Top - petDiscBottom.Y);
                                 if (distance < bestDistance)
@@ -123,6 +124,12 @@ namespace Xiaosu.Platform.Windows
                                 }
                             }
                         }
+                    }
+
+                    WindowRect occluder;
+                    if (TryGetOccluderRect(hwnd, out occluder))
+                    {
+                        higherWindows.Add(occluder);
                     }
                 }
 
@@ -175,6 +182,27 @@ namespace Xiaosu.Platform.Windows
             if (!NativeMethods.GetMonitorInfo(monitor, ref info)) return false;
 
             work = ToWindowRect(info.rcWork);
+            return true;
+        }
+
+        /// <summary>
+        /// Bounds of any visible top-level window that can visually occlude a candidate.
+        /// Deliberately wider than <see cref="TryGetWindow"/>: small/tool windows still hide
+        /// pixels even though they are not attach targets.
+        /// </summary>
+        private static bool TryGetOccluderRect(IntPtr hwnd, out WindowRect rect)
+        {
+            rect = default(WindowRect);
+            if (hwnd == IntPtr.Zero) return false;
+            if (!NativeMethods.IsWindowVisible(hwnd)) return false;
+            if (NativeMethods.IsIconic(hwnd)) return false;
+            if (IsCloaked(hwnd)) return false;
+
+            NativeMethods.RECT native;
+            if (!NativeMethods.GetWindowRect(hwnd, out native)) return false;
+            if (native.Width <= 0 || native.Height <= 0) return false;
+
+            rect = ToWindowRect(native);
             return true;
         }
 
