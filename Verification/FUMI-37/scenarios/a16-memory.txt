@@ -1,0 +1,23 @@
+# A16 双层记忆：本轮引用前文；获准的长期记忆被检索；删除后不再召回。
+ensure-companion
+chat 记住这周我在准备答辩
+wait 4
+chat 我在纠结要不要去看一场电影放松一下
+wait 5
+chat 刚才那件事你怎么看
+wait 5
+chat-transcript
+chat 答辩的PPT我还没做完
+wait 5
+chat-transcript
+state
+delete-memory-first
+wait 1
+state
+chat 答辩的PPT我还没做完
+wait 5
+chat-transcript
+profile memories
+wait 1
+shot a16-01-memories-after-delete
+quit

@@ -1,0 +1,8 @@
+{
+  "name": "Xiaosu.CompanionAI.Orchestrator",
+  "references": [
+    "Xiaosu.Core",
+    "Xiaosu.CompanionAI.LLM"
+  ],
+  "noEngineReferences": true
+}

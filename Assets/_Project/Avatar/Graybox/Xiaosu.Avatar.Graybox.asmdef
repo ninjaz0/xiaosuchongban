@@ -1,0 +1,8 @@
+{
+  "name": "Xiaosu.Avatar.Graybox",
+  "references": [
+    "Xiaosu.Avatar",
+    "Xiaosu.Core"
+  ],
+  "noEngineReferences": false
+}

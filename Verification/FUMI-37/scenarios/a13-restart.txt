@@ -1,0 +1,18 @@
+# A13 重新开始：先说明影响并取消，数据保留；再确认，回到领蛋。
+ensure-companion
+chat 记住我下周三有课程答辩
+wait 4
+state
+restart-dialog
+wait 1
+shot a13-01-impact
+restart-cancel
+wait 1
+state
+restart-dialog
+wait 1
+restart-confirm
+wait 2.5
+shot a13-02-after-restart
+state
+quit

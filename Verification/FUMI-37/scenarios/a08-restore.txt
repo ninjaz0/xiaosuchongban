@@ -1,0 +1,9 @@
+# A08 退出后重开：同一数据目录下恢复同一角色与设置，并给出欢迎回来。
+wait 3
+shot a08-01-welcome-back
+state
+profile profile
+wait 1
+shot a08-02-profile
+profile-close
+quit

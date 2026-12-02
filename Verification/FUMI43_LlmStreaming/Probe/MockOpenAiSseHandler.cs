@@ -28,9 +28,12 @@ namespace Xiaosu.CompanionAI.LLM.Probe
     { ""id"": ""mock-http-500"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" },
     { ""id"": ""mock-drop-midstream"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" },
     { ""id"": ""mock-malformed-json"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" },
-    { ""id"": ""mock-stall-ttft"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" }
+    { ""id"": ""mock-stall-ttft"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" },
+    { ""id"": ""mock-desktop-stream"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" },
+    { ""id"": ""mock-desktop-timeout"", ""object"": ""model"", ""owned_by"": ""xiaosu-local-mock"" }
   ]
 }";
+            if (ctx.Path == "/v1/models") LogDesktopRequest("GET /v1/models");
             await ctx.WriteJsonAsync(200, modelsJson).ConfigureAwait(false);
         }
 
@@ -69,6 +72,15 @@ namespace Xiaosu.CompanionAI.LLM.Probe
             {
                 scenario = headerScenario.Trim().ToLowerInvariant();
             }
+            if (ctx.Path == "/v1/chat/completions")
+            {
+                string scenarioName = scenario switch
+                {
+                    "mock-desktop-stream" or "mock-desktop-timeout" or "mock-http-500" or "mock-drop-midstream" => scenario,
+                    _ => "other"
+                };
+                LogDesktopRequest($"POST /v1/chat/completions model={scenarioName} authorization={ctx.Headers.ContainsKey("Authorization")}");
+            }
 
             switch (scenario)
             {
@@ -87,6 +99,16 @@ namespace Xiaosu.CompanionAI.LLM.Probe
                 case "mock-stall-ttft":
                     await Task.Delay(3000, ct).ConfigureAwait(false);
                     await ctx.WriteJsonAsync(504, "{\"error\":{\"message\":\"Gateway timeout\"}}").ConfigureAwait(false);
+                    return;
+
+                case "mock-desktop-timeout":
+                    // The desktop client has a 15 s first-token deadline.
+                    await Task.Delay(18000, ct).ConfigureAwait(false);
+                    await ctx.WriteJsonAsync(504, "{\"error\":{\"message\":\"Gateway timeout\"}}").ConfigureAwait(false);
+                    return;
+
+                case "mock-desktop-stream":
+                    await StreamDesktopReplyAsync(ctx, ct).ConfigureAwait(false);
                     return;
 
                 case "mock-utf8-split":
@@ -113,6 +135,22 @@ namespace Xiaosu.CompanionAI.LLM.Probe
                     await StreamNormalCompanionReplyAsync(ctx, userPrompt, ct).ConfigureAwait(false);
                     return;
             }
+        }
+
+        private static void LogDesktopRequest(string request) =>
+            Console.WriteLine($"[FUMI-45 Mock] {DateTimeOffset.UtcNow:O} {request}");
+
+        private static async Task StreamDesktopReplyAsync(LoopbackHttpContext ctx, CancellationToken ct)
+        {
+            await ctx.BeginSseAsync(200).ConfigureAwait(false);
+            await Task.Delay(300, ct).ConfigureAwait(false);
+            await WriteDeltaChunkAsync(ctx, "[emo", null, ct).ConfigureAwait(false);
+            await WriteDeltaChunkAsync(ctx, "tion:happy][action:wave_small] 模拟第一段。", null, ct).ConfigureAwait(false);
+            await Task.Delay(1100, ct).ConfigureAwait(false);
+            await WriteDeltaChunkAsync(ctx, "模拟第二段。", null, ct).ConfigureAwait(false);
+            await Task.Delay(1100, ct).ConfigureAwait(false);
+            await WriteDeltaChunkAsync(ctx, "[emotion:calm][action:nod] 模拟结束段。", null, ct).ConfigureAwait(false);
+            await WriteFinishAndDoneAsync(ctx, 16, 24).ConfigureAwait(false);
         }
 
         private static async Task StreamNormalCompanionReplyAsync(LoopbackHttpContext ctx, string userPrompt, CancellationToken ct)

@@ -1,0 +1,15 @@
+# A01 首次启动：填写偏好 → 领蛋 → 当场开蛋 → 进入桌面。重启后不重新抽取（配合 a08-restore 用同一数据目录）。
+wait 2.5
+shot a01-01-onboarding
+state
+claim gentle quiet - quietfocus
+wait 1.5
+shot a01-02-egg
+state
+click-egg
+wait 3.5
+shot a01-03-reveal
+state
+chat-transcript
+wait 1
+quit

@@ -2,9 +2,14 @@
   "name": "Xiaosu.Bootstrap",
   "references": [
     "Xiaosu.Avatar",
+    "Xiaosu.Avatar.Graybox",
     "Xiaosu.Core",
     "Xiaosu.CompanionAI.LLM",
-    "Xiaosu.CompanionAI.Speech"
+    "Xiaosu.CompanionAI.Orchestrator",
+    "Xiaosu.CompanionAI.Speech",
+    "Xiaosu.Platform",
+    "Xiaosu.Platform.Desktop",
+    "Xiaosu.UI"
   ],
   "noEngineReferences": false
 }

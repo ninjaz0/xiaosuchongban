@@ -1,0 +1,21 @@
+# A03 安静活动与点击回应；拖动到桌面另一处后落地。
+ensure-companion
+wait 1
+state
+wait 25
+state
+click-pet
+wait 1.8
+shot a03-01-click
+click-pet
+wait 0.4
+click-pet
+wait 0.4
+click-pet
+wait 1.8
+shot a03-02-click-repeat
+drag-pet -420 0
+wait 2
+shot a03-03-dropped
+state
+quit

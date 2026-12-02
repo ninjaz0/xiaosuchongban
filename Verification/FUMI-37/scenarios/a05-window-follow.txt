@@ -1,0 +1,26 @@
+# A05 真实窗口跟随：把晓苏放到测试窗口上沿，窗口移动时跟随，最小化或关闭时回到桌面。
+# 需同时运行 Tools/MacPrototype/TestWindow.swift（run-window-follow.sh 会自动启动）。
+ensure-companion
+wait 2
+drag-pet-to-pidfile @WINDOW_PIDFILE@
+wait 1.5
+shot a05-01-attached
+state
+wait 5
+shot a05-02-followed
+state
+wait 5
+shot a05-03-minimized-fell
+state
+wait 4
+drag-pet-to-pidfile @WINDOW_PIDFILE@
+wait 1.5
+shot a05-04-reattached
+state
+wait 5
+shot a05-05-closed-fell
+state
+click-pet
+wait 4
+state
+quit

@@ -1,0 +1,36 @@
+# 所有真实输入由受窗口所有权和光标监控保护的外部驱动发送。
+ensure-companion
+state
+checkpoint transparent
+state
+checkpoint pet
+state
+shot a05-native-01-click
+checkpoint chat
+wait 1.4
+state
+shot a05-native-02-menu-chat
+chat-close
+wait 0.5
+checkpoint chat-closed
+state
+checkpoint mute
+wait 0.8
+state
+checkpoint pause
+wait 0.8
+state
+shot a05-native-03-menu-muted-paused
+checkpoint attach
+state
+shot a05-native-04-attached
+checkpoint move
+state
+shot a05-native-05-followed
+checkpoint minimize
+state
+shot a05-native-06-minimized
+checkpoint close
+state
+shot a05-native-07-closed
+quit

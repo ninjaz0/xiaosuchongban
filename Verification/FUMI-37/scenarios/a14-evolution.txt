@@ -1,0 +1,30 @@
+# A14 表达主动性演进：同一只晓苏模拟相处前后对比；固定组只记录不生效。
+ensure-companion
+state
+profile profile
+wait 1
+shot a14-01-before
+simulate-day positive
+wait 1
+simulate-day positive
+wait 1
+simulate-day positive
+wait 1
+state
+profile profile
+wait 1
+shot a14-02-after-evolving
+setting evolution fixed
+wait 1
+simulate-day positive
+wait 1
+state
+profile profile
+wait 1
+shot a14-03-fixed
+setting evolution evolving
+profile-close
+click-pet
+wait 2
+shot a14-04-click-after-growth
+quit

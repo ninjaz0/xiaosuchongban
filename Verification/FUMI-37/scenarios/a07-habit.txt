@@ -1,0 +1,30 @@
+# A07 「先别问我」立即停止；「以后专注时都别问」在同类情境改变行为；撤销后恢复。
+ensure-companion
+chat 先别问我
+wait 3
+state
+chat 以后我专注时都别问我在做什么
+wait 4
+state
+chat-transcript
+chat-close
+setting proactive on
+focus 1 1
+wait 2
+click-pet
+wait 2.2
+shot a07-01-click-during-focus
+wait 30
+state
+wait 33
+shot a07-02-rest-after-quiet
+state
+profile habits
+wait 1
+shot a07-03-habits
+remove-habit-first
+wait 1
+shot a07-04-habit-removed
+state
+profile-close
+quit

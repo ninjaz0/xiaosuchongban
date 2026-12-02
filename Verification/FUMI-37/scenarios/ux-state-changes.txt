@@ -1,0 +1,115 @@
+# Isolated fresh save. Each press submits the actual UI Toolkit button.
+wait 1
+layout
+shot 01-welcome
+press preferences
+wait 0.2
+wait 0.3
+layout
+press preferences
+wait 0.2
+press claim
+wait 0.2
+wait 1
+click-egg
+wait 3
+layout
+shot 02-hatched
+press reveal-close
+wait 0.2
+menu OpenChat
+wait 0.2
+wait 0.3
+type chat-input 你好
+press chat-send
+wait 0.2
+chat-wait 6
+chat-transcript
+press chat-close
+wait 0.2
+menu Focus
+wait 0.2
+wait 0.3
+press focus-25
+wait 0.2
+wait 0.4
+state
+menu Focus
+wait 0.2
+menu OpenProfile
+wait 0.2
+wait 0.3
+press tab-settings
+wait 0.2
+press model-options
+wait 0.2
+press choice-LocalOpenAiCompatible
+wait 0.2
+type model-url http://127.0.0.1:39117/v1
+type model-name local-draft
+menu ToggleMute
+wait 0.25
+state
+press choice-CloudOpenAiCompatible
+wait 0.3
+layout
+shot 06-cloud-choice-before-enabling
+press choice-LocalOpenAiCompatible
+wait 0.25
+shot 07-preserved-local-draft
+menu ToggleMute
+wait 0.2
+press tab-mood
+wait 0.2
+press choice-calm
+wait 0.2
+type mood-note 只保存在本机的测试心情
+press mood-save
+wait 0.2
+wait 0.4
+press remove-item
+wait 0.2
+press keep-item
+wait 0.2
+press remove-item
+wait 0.2
+press confirm-remove
+wait 0.2
+wait 0.4
+state
+press tab-privacy
+wait 0.2
+restart-dialog
+wait 0.3
+layout
+shot 03-restart
+restart-cancel
+wait 0.2
+profile-close
+wait 0.2
+display dark
+chat-open
+wait 0.2
+history 80
+wait 1
+layout
+frames 10 scroll
+layout
+shot 04-long-chat
+display dark reduced
+chat-close
+wait 0.2
+chat-open
+wait 0.2
+chat-close
+wait 0.2
+chat-open
+wait 0.2
+wait 0.2
+layout
+shot 05-dark-reduced
+chat-close
+wait 0.2
+display system
+state
+quit

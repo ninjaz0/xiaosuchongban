@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: XiaosuAvatarToonTemplate
+  m_Shader: {fileID: 4800000, guid: 872acb4eb0fb14fc3838822dc2943270, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _IrisTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CelSoftness: 0.15
+    - _CelThreshold: 0.38
+    - _FaceEnabled: 0
+    - _HairSpecStrength: 0.36
+    - _OutlineWidth: 0.0085
+    - _RimStrength: 0.24
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BlushColor: {r: 0.96, g: 0.56, b: 0.6, a: 1}
+    - _BlushParams: {r: 0.35, g: 0, b: 1, a: 0}
+    - _BrowColor: {r: 0.15999997, g: 0.23999995, b: 0.27999997, a: 1}
+    - _BrowParams: {r: 0, g: 0, b: 0, a: 0}
+    - _EyeParams: {r: 1, g: 1, b: 0, a: 0}
+    - _IrisDarkColor: {r: 0.15999997, g: 0.33999997, b: 0.39999998, a: 1}
+    - _IrisLightColor: {r: 0.47999996, g: 0.86, b: 0.82, a: 1}
+    - _LineColor: {r: 0.15999997, g: 0.10999996, b: 0.13999996, a: 1}
+    - _LookParams: {r: 0, g: 0, b: 1, a: 0}
+    - _MouthParams: {r: 0, g: 0.25, b: 0.09, a: 0}
+    - _OutlineColor: {r: 0.17999998, g: 0.14999998, b: 0.18999997, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

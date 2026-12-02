@@ -1,0 +1,10 @@
+# 用同一存档运行两次。记录回答之后才删除，因此首次启动能召回，第二次启动应无该条记忆。
+ensure-companion
+state
+chat 答辩的PPT我还没做完
+chat-wait 8
+chat-transcript
+delete-memory-first
+wait 0.8
+state
+quit

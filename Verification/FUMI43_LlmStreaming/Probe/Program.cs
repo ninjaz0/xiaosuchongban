@@ -275,13 +275,13 @@ namespace Xiaosu.CompanionAI.LLM.Probe
                 return;
             }
 
-            if (ctx.Method == "GET" && ctx.Path == "/mock-openai/v1/models")
+            if (ctx.Method == "GET" && (ctx.Path == "/mock-openai/v1/models" || ctx.Path == "/v1/models"))
             {
                 await MockOpenAiSseHandler.HandleModelsAsync(ctx).ConfigureAwait(false);
                 return;
             }
 
-            if (ctx.Method == "POST" && ctx.Path == "/mock-openai/v1/chat/completions")
+            if (ctx.Method == "POST" && (ctx.Path == "/mock-openai/v1/chat/completions" || ctx.Path == "/v1/chat/completions"))
             {
                 await MockOpenAiSseHandler.HandleChatCompletionsAsync(ctx, serverCt).ConfigureAwait(false);
                 return;

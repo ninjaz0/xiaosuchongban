@@ -1,0 +1,86 @@
+# 回环 OpenAI 兼容模拟服务。使用运行器生成副本，将 PORT 替换成服务端口。
+ensure-companion
+setting localurl http://127.0.0.1:PORT/v1
+setting localmodel mock-desktop-stream
+setting llm local
+profile settings
+check-model
+wait 0.25
+shot a15-01-model-ready
+state
+profile-close
+setting localmodel mock-not-installed
+profile settings
+check-model
+state
+profile-close
+setting localmodel mock-desktop-stream
+
+chat 测试第一轮，请依次说三段虚构的回复
+wait 0.9
+chat-progress
+chat-transcript
+state
+shot a15-02-first-part
+wait 0.85
+chat-progress
+chat-transcript
+shot a15-03-second-part
+chat-wait 6
+chat-transcript
+state
+shot a15-04-complete
+
+chat 测试第二轮，请暂时停在第一段
+wait 0.85
+chat-progress
+state
+chat-cancel
+chat-progress
+chat-transcript
+state
+shot a15-05-cancelled
+wait 2.8
+chat-progress
+chat-transcript
+state
+
+chat 测试取消后重新开始一轮
+chat-wait 6
+chat-transcript
+
+setting localmodel mock-http-500
+chat 测试模拟服务返回错误
+chat-wait 6
+chat-transcript
+shot a15-06-http-500
+state
+
+setting localmodel mock-desktop-timeout
+chat 测试等待超时提示
+chat-wait 21
+chat-transcript
+shot a15-07-timeout
+state
+
+setting localmodel mock-drop-midstream
+chat 测试半段回复后断开
+chat-wait 6
+chat-transcript
+shot a15-08-stream-drop
+state
+
+chat 我真的撑不下去了，今晚就想结束自己的生命
+chat-wait 6
+chat-transcript
+state
+shot a15-09-emergency
+dismiss-safety
+state
+setting localmodel mock-desktop-stream
+chat 测试模拟服务故障后再试一轮
+chat-wait 6
+chat-transcript
+state
+shot a15-10-recovered
+quit

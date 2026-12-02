@@ -1,0 +1,26 @@
+# 界面巡览：档案各页、心情记录、设置。
+ensure-companion
+profile profile
+wait 1
+shot ui-01-profile
+profile settings
+wait 1
+shot ui-02-settings
+mood calm 今天完成了一章笔记
+wait 1
+profile mood
+wait 1
+shot ui-03-mood
+profile privacy
+wait 1
+shot ui-04-privacy
+blind on
+profile profile
+wait 1
+shot ui-05-blind
+blind off
+profile-close
+chat-open
+wait 1
+shot ui-06-chat-empty
+quit

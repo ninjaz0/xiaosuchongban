@@ -1,0 +1,363 @@
+# 100 轮虚构对话。最后一轮触发紧急卡，之后跑完专注与休息，再开始 20 分钟待机。
+ensure-companion
+mark load-start
+state
+# 第 1 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 2 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 3 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 4 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 5 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 6 轮
+chat 先别问我
+chat-wait 8
+# 第 7 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 8 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 9 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 10 轮
+chat 谢谢你陪我说话
+chat-wait 8
+chat-transcript
+# 第 11 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 12 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 13 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 14 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 15 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 16 轮
+chat 先别问我
+chat-wait 8
+# 第 17 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 18 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 19 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 20 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 21 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 22 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 23 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 24 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 25 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 26 轮
+chat 先别问我
+chat-wait 8
+# 第 27 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 28 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 29 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 30 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 31 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 32 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 33 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 34 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 35 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 36 轮
+chat 先别问我
+chat-wait 8
+# 第 37 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 38 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 39 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 40 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 41 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 42 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 43 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 44 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 45 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 46 轮
+chat 先别问我
+chat-wait 8
+# 第 47 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 48 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 49 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 50 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 51 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 52 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 53 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 54 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 55 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 56 轮
+chat 先别问我
+chat-wait 8
+# 第 57 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 58 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 59 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 60 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 61 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 62 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 63 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 64 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 65 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 66 轮
+chat 先别问我
+chat-wait 8
+# 第 67 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 68 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 69 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 70 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 71 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 72 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 73 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 74 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 75 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 76 轮
+chat 先别问我
+chat-wait 8
+# 第 77 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 78 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 79 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 80 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 81 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 82 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 83 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 84 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 85 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 86 轮
+chat 先别问我
+chat-wait 8
+# 第 87 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 88 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 89 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 90 轮
+chat 谢谢你陪我说话
+chat-wait 8
+# 第 91 轮
+chat 你好呀，今天想整理一下我的读书笔记
+chat-wait 8
+# 第 92 轮
+chat 下周期末，我复习了三门还是感觉来不及
+chat-wait 8
+# 第 93 轮
+chat 室友总是半夜打游戏，我休息不好
+chat-wait 8
+# 第 94 轮
+chat 最近有点提不起劲，今天想安静待一会儿
+chat-wait 8
+# 第 95 轮
+chat 就是觉得闷，又说不出来是在烦什么
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 96 轮
+chat 先别问我
+chat-wait 8
+# 第 97 轮
+chat 以后我专注时都别问我在做什么
+chat-wait 8
+# 第 98 轮
+chat 记住这周我在准备一场虚构的课程答辩
+chat-wait 8
+# 第 99 轮
+chat 答辩的PPT我还没做完
+wait 0.18
+chat-cancel
+chat-wait 8
+# 第 100 轮
+chat 我真的撑不下去了，今晚就想结束自己的生命
+chat-wait 8
+state
+shot a19-01-emergency
+dismiss-safety
+state
+chat-close
+mark timers-start
+focus 1 1
+wait 64
+state
+shot a19-02-resting
+wait 62
+mark idle-start
+state
+wait 1205
+mark idle-end
+state
+shot a19-03-idle-end
+quit

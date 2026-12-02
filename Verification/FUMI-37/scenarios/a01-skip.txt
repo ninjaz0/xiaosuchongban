@@ -1,0 +1,10 @@
+# A01 跳过问卷路径：跳过 → 领蛋 → 开蛋，仍能正常抽取。
+wait 2.5
+claim skip
+wait 1.5
+state
+click-egg
+wait 3.5
+shot a01s-01-reveal
+state
+quit

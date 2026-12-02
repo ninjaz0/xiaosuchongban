@@ -1,0 +1,16 @@
+# App command dispatch, with ordinary script mode so the OS focus remains undisturbed.
+ensure-companion
+state
+menu OpenChat
+wait 0.6
+state
+shot a05-command-chat
+chat-close
+menu ToggleMute
+wait 0.6
+state
+menu TogglePause
+wait 0.6
+state
+shot a05-command-muted-paused
+quit

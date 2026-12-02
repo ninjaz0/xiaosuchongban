@@ -1,0 +1,6 @@
+# 在独立存档里保存一条带辨识词的合成记忆，供下一次启动检索。
+ensure-companion
+chat 记住我的答辩海报上画着薄荷叶
+chat-wait 8
+state
+quit

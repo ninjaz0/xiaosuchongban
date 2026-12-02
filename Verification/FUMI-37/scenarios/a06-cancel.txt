@@ -1,0 +1,17 @@
+# A06 流式文字、中途取消、再发下一条：取消后无残留文本与表情，下一轮正常。
+ensure-companion
+chat 最近复习压力好大，考试周快到了，我感觉自己什么都没背下来
+wait 0.35
+chat-progress
+chat-cancel
+chat-progress
+wait 2.5
+chat-progress
+shot a06-01-cancelled
+chat-transcript
+state
+chat 你好呀
+wait 4
+shot a06-02-next-turn
+chat-transcript
+quit

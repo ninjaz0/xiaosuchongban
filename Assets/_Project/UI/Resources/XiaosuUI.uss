@@ -1,0 +1,644 @@
+/* Xiaosu companion UI · FUMI-37 prototype. Lake cyan accent, lotus pink secondary, warm paper cards. */
+
+.xs-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 14px;
+    color: rgb(43, 51, 58);
+}
+
+.xs-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.xs-center {
+    align-items: center;
+    justify-content: center;
+}
+
+.xs-hidden {
+    display: none;
+}
+
+/* ---------- cards ---------- */
+
+.xs-card {
+    background-color: rgb(253, 251, 247);
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: rgba(43, 51, 58, 0.10);
+    padding: 18px 20px 16px 20px;
+}
+
+.xs-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: rgb(33, 51, 58);
+    margin-bottom: 4px;
+}
+
+.xs-subtitle {
+    font-size: 13px;
+    color: rgb(107, 118, 128);
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.xs-section {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(47, 124, 117);
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+.xs-text {
+    white-space: normal;
+    font-size: 14px;
+    color: rgb(43, 51, 58);
+}
+
+.xs-muted {
+    white-space: normal;
+    font-size: 12px;
+    color: rgb(120, 130, 139);
+}
+
+.xs-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.xs-row-between {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.xs-wrap {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.xs-grow {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.xs-spacer {
+    flex-grow: 1;
+}
+
+.xs-divider {
+    height: 1px;
+    background-color: rgba(43, 51, 58, 0.08);
+    margin: 10px 0;
+}
+
+/* ---------- buttons ---------- */
+
+.xs-btn {
+    background-color: rgb(62, 156, 148);
+    color: rgb(255, 255, 255);
+    border-radius: 10px;
+    border-width: 0;
+    padding: 7px 14px;
+    margin: 0 0 0 8px;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+.xs-btn:hover {
+    background-color: rgb(52, 138, 131);
+}
+
+.xs-btn:active {
+    background-color: rgb(42, 120, 114);
+}
+
+.xs-btn:disabled {
+    background-color: rgb(196, 206, 210);
+    color: rgb(250, 250, 250);
+}
+
+.xs-btn-secondary {
+    background-color: rgba(62, 156, 148, 0.12);
+    color: rgb(42, 120, 114);
+}
+
+.xs-btn-secondary:hover {
+    background-color: rgba(62, 156, 148, 0.2);
+}
+
+.xs-btn-ghost {
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(107, 118, 128);
+}
+
+.xs-btn-ghost:hover {
+    background-color: rgba(43, 51, 58, 0.06);
+}
+
+.xs-btn-danger {
+    background-color: rgb(214, 99, 110);
+}
+
+.xs-btn-danger:hover {
+    background-color: rgb(196, 84, 96);
+}
+
+.xs-btn-small {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+/* ---------- chips and switches ---------- */
+
+.xs-chip {
+    border-radius: 14px;
+    padding: 5px 12px;
+    margin: 3px 6px 3px 0;
+    background-color: rgba(43, 51, 58, 0.06);
+    color: rgb(58, 70, 80);
+    font-size: 13px;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.xs-chip:hover {
+    border-color: rgba(62, 156, 148, 0.5);
+}
+
+.xs-chip--on {
+    background-color: rgb(62, 156, 148);
+    color: rgb(255, 255, 255);
+}
+
+.xs-trait {
+    border-radius: 12px;
+    padding: 3px 10px;
+    margin: 2px 6px 2px 0;
+    background-color: rgba(237, 176, 194, 0.28);
+    color: rgb(150, 70, 96);
+    font-size: 12px;
+}
+
+.xs-switch-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+}
+
+.xs-switch-text {
+    flex-shrink: 1;
+    flex-grow: 1;
+    margin-right: 12px;
+}
+
+.xs-switch {
+    width: 40px;
+    height: 23px;
+    border-radius: 12px;
+    background-color: rgb(203, 211, 216);
+    flex-shrink: 0;
+}
+
+.xs-switch--on {
+    background-color: rgb(62, 156, 148);
+}
+
+.xs-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 19px;
+    height: 19px;
+    border-radius: 10px;
+    background-color: rgb(255, 255, 255);
+    transition-property: translate;
+    transition-duration: 0.15s;
+}
+
+.xs-switch--on .xs-switch-knob {
+    translate: 17px 0;
+}
+
+/* ---------- text input ---------- */
+
+.xs-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    font-size: 14px;
+}
+
+.xs-input > .unity-text-field__input,
+.xs-input .unity-base-text-field__input {
+    background-color: rgb(255, 255, 255);
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgba(43, 51, 58, 0.16);
+    padding: 7px 10px;
+    color: rgb(43, 51, 58);
+    min-height: 34px;
+}
+
+.xs-input:focus > .unity-text-field__input,
+.xs-input:focus .unity-base-text-field__input {
+    border-color: rgb(62, 156, 148);
+}
+
+/* ---------- bubble ---------- */
+
+.xs-bubble {
+    position: absolute;
+    max-width: 290px;
+    background-color: rgb(255, 255, 255);
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: rgba(43, 51, 58, 0.10);
+    padding: 10px 14px;
+}
+
+.xs-bubble-text {
+    white-space: normal;
+    font-size: 15px;
+    color: rgb(38, 50, 58);
+}
+
+.xs-bubble-reason {
+    white-space: normal;
+    font-size: 11px;
+    color: rgb(47, 124, 117);
+    margin-top: 5px;
+}
+
+.xs-bubble-tail {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    bottom: -7px;
+    left: 50%;
+    margin-left: -7px;
+    background-color: rgb(255, 255, 255);
+    rotate: 45deg;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(43, 51, 58, 0.10);
+}
+
+/* ---------- dock ---------- */
+
+.xs-dock {
+    position: absolute;
+    flex-direction: row;
+    background-color: rgb(253, 251, 247);
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: rgba(43, 51, 58, 0.10);
+    padding: 4px;
+}
+
+.xs-dock-btn {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 12px;
+    color: rgb(58, 70, 80);
+    font-size: 12px;
+    padding: 6px 9px;
+    margin: 0;
+}
+
+.xs-dock-btn:hover {
+    background-color: rgba(62, 156, 148, 0.14);
+    color: rgb(42, 120, 114);
+}
+
+.xs-dock-btn--on {
+    background-color: rgba(62, 156, 148, 0.18);
+    color: rgb(42, 120, 114);
+}
+
+/* ---------- status chips ---------- */
+
+.xs-status {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(253, 251, 247);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(43, 51, 58, 0.10);
+    padding: 3px 4px 3px 10px;
+}
+
+.xs-status-text {
+    font-size: 12px;
+    color: rgb(47, 124, 117);
+    margin-right: 4px;
+}
+
+.xs-badge {
+    font-size: 11px;
+    color: rgb(107, 118, 128);
+    background-color: rgba(43, 51, 58, 0.06);
+    border-radius: 8px;
+    padding: 2px 8px;
+    margin-left: 6px;
+}
+
+.xs-badge--warn {
+    color: rgb(165, 92, 35);
+    background-color: rgba(246, 207, 138, 0.35);
+}
+
+/* ---------- chat ---------- */
+
+.xs-chat {
+    position: absolute;
+    width: 350px;
+    height: 460px;
+    padding: 14px 14px 12px 14px;
+}
+
+.xs-chat-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 80px;
+    margin: 8px 0;
+}
+
+.xs-chat-safety {
+    flex-shrink: 0;
+}
+
+.xs-msg {
+    max-width: 260px;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin: 4px 0;
+    white-space: normal;
+    font-size: 14px;
+}
+
+.xs-msg--user {
+    align-self: flex-end;
+    background-color: rgb(62, 156, 148);
+    color: rgb(255, 255, 255);
+}
+
+.xs-msg--pet {
+    align-self: flex-start;
+    background-color: rgba(43, 51, 58, 0.06);
+    color: rgb(38, 50, 58);
+}
+
+.xs-msg--system {
+    align-self: center;
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(120, 130, 139);
+    font-size: 12px;
+    max-width: 300px;
+}
+
+.xs-chat-status {
+    font-size: 12px;
+    color: rgb(120, 130, 139);
+    margin-bottom: 6px;
+    min-height: 16px;
+}
+
+/* ---------- safety ---------- */
+
+.xs-safety {
+    flex-shrink: 0;
+    background-color: rgb(255, 247, 245);
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(214, 99, 110, 0.45);
+    border-left-width: 4px;
+    border-left-color: rgb(214, 99, 110);
+    padding: 12px 14px;
+}
+
+.xs-safety-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(160, 52, 66);
+    margin-bottom: 4px;
+    white-space: normal;
+}
+
+.xs-safety-body {
+    white-space: normal;
+    font-size: 13px;
+    color: rgb(72, 44, 50);
+}
+
+.xs-contact {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+.xs-contact-number {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(160, 52, 66);
+    margin-right: 8px;
+    min-width: 64px;
+}
+
+/* ---------- profile panel ---------- */
+
+.xs-panel {
+    width: 660px;
+    height: 600px;
+    padding: 18px 20px 14px 20px;
+}
+
+.xs-tabs {
+    flex-direction: row;
+    margin: 8px 0 6px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(43, 51, 58, 0.08);
+}
+
+.xs-tab {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: rgb(107, 118, 128);
+    font-size: 14px;
+    padding: 6px 12px;
+    margin: 0 2px -1px 0;
+}
+
+.xs-tab:hover {
+    color: rgb(42, 120, 114);
+}
+
+.xs-tab--on {
+    color: rgb(42, 120, 114);
+    border-bottom-color: rgb(62, 156, 148);
+    -unity-font-style: bold;
+}
+
+.xs-tab-body {
+    flex-grow: 1;
+}
+
+.xs-list-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(43, 51, 58, 0.035);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin: 4px 0;
+}
+
+.xs-meter {
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgba(43, 51, 58, 0.08);
+    margin: 4px 0 2px 0;
+}
+
+.xs-meter-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 5px;
+    background-color: rgb(62, 156, 148);
+}
+
+.xs-meter-mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 3px;
+    border-radius: 2px;
+    background-color: rgb(214, 140, 160);
+}
+
+.xs-mood {
+    width: 74px;
+}
+
+/* ---------- toast ---------- */
+
+.xs-toast {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    width: 420px;
+    margin-left: -210px;
+    background-color: rgba(38, 50, 58, 0.92);
+    border-radius: 12px;
+    padding: 9px 14px;
+}
+
+.xs-toast-text {
+    color: rgb(255, 255, 255);
+    font-size: 13px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* The same feedback applies to the dock, tab strip and form controls. */
+.xs-btn, .xs-chip, .xs-tab, .xs-dock-btn, .xs-switch, .xs-switch-knob, .xs-switch-row {
+    transition-property: background-color, border-bottom-color, color, translate;
+    transition-duration: 95ms;
+    transition-timing-function: ease-out;
+}
+.xs-btn:active, .xs-chip:active, .xs-tab:active, .xs-dock-btn:active { translate: 0 1px; }
+.xs-btn:focus, .xs-chip:focus, .xs-dock-btn:focus, .xs-tab:focus, .xs-switch-row:focus {
+    border-bottom-color: rgb(43, 121, 116);
+}
+.xs-switch-row { background-color: rgba(0,0,0,0); border-width: 0; margin: 0; }
+.xs-switch-row:hover { background-color: rgba(62,156,148,0.08); }
+.xs-switch-row:active { background-color: rgba(62,156,148,0.14); }
+.xs-tabs { flex-wrap: wrap; flex-shrink: 0; }
+.xs-tab-body, .xs-input, .xs-grow { min-width: 0; min-height: 0; }
+.xs-chat-scroll { min-height: 24px; }
+.xs-chat-safety { max-height: 53%; flex-shrink: 1; }
+.xs-compact .xs-card { padding: 12px; }
+.xs-compact .xs-tab { padding: 5px 8px; }
+.xs-compact .xs-section { margin-top: 8px; }
+.xs-compact .xs-title { font-size: 18px; }
+.xs-status-badge { background-color: rgb(251,249,245); }
+.xs-muted, .xs-chat-status, .xs-msg--system { color: rgb(88,101,110); }
+.xs-btn, .xs-msg--user, .xs-chip--on { background-color: rgb(40,117,110); }
+.xs-btn-secondary { background-color: rgba(62,156,148,0.12); }
+.xs-btn-ghost { background-color: rgba(0,0,0,0); }
+.xs-btn-danger { background-color: rgb(170,64,80); }
+.xs-root.xs-dark { color: rgb(230,234,233); }
+.xs-dark .xs-card, .xs-dark .xs-dock, .xs-dark .xs-status, .xs-dark .xs-status-badge,
+.xs-dark .xs-bubble, .xs-dark .xs-bubble-tail {
+    background-color: rgb(36,43,47); border-color: rgb(70,81,84);
+}
+.xs-dark .xs-title, .xs-dark .xs-text, .xs-dark .xs-bubble-text, .xs-dark .xs-msg--pet { color: rgb(236,239,237); }
+.xs-dark .xs-muted, .xs-dark .xs-subtitle, .xs-dark .xs-tab, .xs-dark .xs-badge,
+.xs-dark .xs-btn-ghost, .xs-dark .xs-msg--system, .xs-dark .xs-chat-status { color: rgb(184,196,199); }
+.xs-dark .xs-section, .xs-dark .xs-bubble-reason, .xs-dark .xs-status-text,
+.xs-dark .xs-tab--on, .xs-dark .xs-btn-secondary, .xs-dark .xs-dock-btn--on { color: rgb(149,220,206); }
+.xs-dark .xs-chip, .xs-dark .xs-dock-btn { color: rgb(219,229,228); }
+.xs-dark .xs-chip, .xs-dark .xs-list-item, .xs-dark .xs-msg--pet { background-color: rgb(50,60,64); }
+.xs-dark .xs-chip--on, .xs-dark .xs-msg--user { background-color: rgb(44,111,104); color: white; }
+.xs-dark .xs-btn-secondary, .xs-dark .xs-dock-btn:hover, .xs-dark .xs-dock-btn--on { background-color: rgb(45,71,70); }
+.xs-dark .xs-trait { color: rgb(251,199,215); }
+.xs-dark .xs-switch { background-color: rgb(85,99,104); }
+.xs-dark .xs-switch--on { background-color: rgb(51,137,126); }
+.xs-dark .xs-badge--warn { background-color: rgb(86,65,41); color: rgb(255,218,165); }
+.xs-dark .xs-safety { background-color: rgb(62,43,48); border-color: rgb(174,104,120); }
+.xs-dark .xs-safety-body { color: rgb(244,224,229); }
+.xs-dark .xs-safety-title, .xs-dark .xs-contact-number { color: rgb(255,185,198); }
+.xs-dark .xs-input .unity-base-text-field__input, .xs-dark .xs-input > .unity-text-field__input {
+    background-color: rgb(28,34,37); color: rgb(238,241,240); border-color: rgb(99,115,119);
+    --unity-cursor-color: rgb(186,235,220);
+}
+.xs-dark .xs-input .unity-base-text-field__input:focus { border-color: rgb(150,220,206); }
+.xs-dark .xs-divider, .xs-dark .xs-meter { background-color: rgb(72,84,88); }
+.xs-reduced .xs-btn, .xs-reduced .xs-chip, .xs-reduced .xs-tab, .xs-reduced .xs-dock-btn,
+.xs-reduced .xs-switch-row, .xs-reduced .xs-switch, .xs-reduced .xs-switch-knob { transition-duration: 0s; }
+.xs-reduced .xs-btn:active, .xs-reduced .xs-chip:active, .xs-reduced .xs-tab:active,
+.xs-reduced .xs-dock-btn:active { translate: 0 0; }
+
+.xs-btn, .xs-switch-row, .xs-dock-btn { border-bottom-width: 1px; border-bottom-color: rgba(0,0,0,0); }
+
+.xs-bubble-beside .xs-bubble-tail { display: none; }
+.xs-quote { padding: 5px 9px; border-left-width: 2px; border-left-color: rgb(70,145,138); }
+.xs-status-text { min-width: 77px; }
+.xs-safety-gentle { background-color: rgb(240,248,245); border-color: rgb(95,154,141); }
+.xs-safety-gentle .xs-safety-title, .xs-safety-gentle .xs-contact-number { color: rgb(39,105,95); }
+.xs-dark .xs-safety-gentle { background-color: rgb(39,58,55); border-color: rgb(91,151,139); }
+.xs-dark .xs-safety-gentle .xs-safety-title, .xs-dark .xs-safety-gentle .xs-contact-number { color: rgb(156,219,204); }
+.xs-card { border-color: rgba(43,51,58,0.18); }
+.xs-btn:disabled { background-color: rgb(216,224,223); color: rgb(80,94,97); }
+
+/* Leave a comfortable pointer target, with only the thumb visible at rest. */
+.xs-root .unity-scroller--vertical { width: 12px; min-width: 12px; margin: 0 0 0 2px; background-color: rgba(0,0,0,0); }
+.xs-root .unity-scroller__low-button, .xs-root .unity-scroller__high-button { display: none; }
+.xs-root .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0,0,0,0); border-width: 0; }
+.xs-root .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(90,108,111,0.46); border-width: 0; border-radius: 4px; width: 5px; min-width: 5px;
+}
+.xs-dark .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(201,218,217,0.52); }
+.xs-root .xs-btn, .xs-root .xs-dock-btn { min-height: 30px; flex-shrink: 0; }
+.xs-compact .xs-btn, .xs-compact .xs-tab, .xs-compact .xs-chip, .xs-compact .xs-switch-row { min-height: 34px; }
+.xs-compact .xs-btn-small { min-height: 32px; }

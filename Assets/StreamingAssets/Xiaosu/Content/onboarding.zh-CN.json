@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "id": "proactive_enabled",
+      "kind": "toggle",
+      "label": "允许晓苏在约定时机主动搭话",
+      "hint": "默认关闭。开启后，只会在你设定的专注或休息计时到点等已知时机开口，并写明开口原因。",
+      "default": false
+    },
+    {
+      "id": "quiet_while_focusing",
+      "kind": "toggle",
+      "label": "专注计时期间请勿主动搭话",
+      "hint": "默认关闭。开启后立即作为边界生效，即使允许主动互动，专注途中也不会打断你。",
+      "default": false
+    },
+    {
+      "id": "tone",
+      "kind": "choice",
+      "label": "平时说话，你更喜欢哪种口吻？",
+      "hint": "软偏好只微调开蛋抽取权重，保留盲盒惊喜。",
+      "options": [
+        { "id": "gentle", "label": "温和体贴，轻声细语" },
+        { "id": "teasing", "label": "带点善意小调侃，轻松风趣" },
+        { "id": "", "label": "都可以" }
+      ]
+    },
+    {
+      "id": "energy",
+      "kind": "choice",
+      "label": "待在桌角时，你希望它有多活跃？",
+      "hint": "无论选哪项，忙正事时都可以随时让它安静下来。",
+      "options": [
+        { "id": "quiet", "label": "安静沉稳，少动少扰" },
+        { "id": "lively", "label": "活泼明快，反应利落" },
+        { "id": "", "label": "都可以" }
+      ]
+    },
+    {
+      "id": "closeness",
+      "kind": "choice",
+      "label": "日常共处时，你更习惯怎样的距离感？",
+      "hint": "相处久了，它的表达主动性也会顺着你的反馈慢慢变化。",
+      "options": [
+        { "id": "clingy", "label": "热心搭伴，常来互动" },
+        { "id": "independent", "label": "彼此独立，各自自在" },
+        { "id": "", "label": "都可以" }
+      ]
+    }
+  ]
+}

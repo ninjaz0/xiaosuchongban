@@ -1,0 +1,28 @@
+# A04 主动互动默认关闭；开启后只在用户设定的计时到点开口并说明原因；静音、暂停、退出。
+ensure-companion
+state
+focus 1 1
+wait 64
+shot a04-01-rest-proactive-off
+state
+focus-stop
+setting proactive on
+wait 0.5
+focus 1 1
+wait 33
+shot a04-02-focus-checkin
+wait 31
+shot a04-03-rest-proactive-on
+state
+mute
+wait 0.8
+pause
+wait 1.5
+shot a04-04-paused-muted
+state
+pause
+wait 0.5
+mute
+wait 0.5
+state
+quit

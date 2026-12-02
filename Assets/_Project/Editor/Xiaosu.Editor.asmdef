@@ -1,0 +1,10 @@
+{
+  "name": "Xiaosu.Editor",
+  "references": [
+    "Xiaosu.Bootstrap"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "noEngineReferences": false
+}

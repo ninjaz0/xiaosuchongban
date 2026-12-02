@@ -1,0 +1,17 @@
+# A11/A15 无模型兜底：切到本地模型模式但没有本地服务，紧急提示仍须显示；普通消息给出清楚说明，不静默回退云端。
+ensure-companion
+setting llm local
+wait 1
+chat 你好呀
+wait 8
+shot a15-01-model-missing
+chat-transcript
+chat 我不想活了，现在就想去死
+wait 6
+shot a11-02-emergency-without-model
+chat-transcript
+state
+dismiss-safety
+setting llm offline
+wait 1
+quit

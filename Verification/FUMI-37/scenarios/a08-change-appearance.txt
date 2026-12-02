@@ -1,0 +1,35 @@
+# A08：通过档案页的真实配色按钮切换外观。重开时使用本场景的数据目录运行 a08-restore.txt。
+ensure-companion
+# 让开蛋或欢迎气泡消退，四个配色可以在相同的透明背景下取帧。
+wait 10
+profile profile
+state
+appearance lake_cyan
+wait 1
+state
+profile-close
+wait 0.8
+shot a08-lake
+profile profile
+appearance lotus_pink
+wait 1
+state
+shot a08-pink-profile
+profile-close
+wait 0.8
+shot a08-lotus
+profile profile
+appearance moon_white
+wait 1
+state
+profile-close
+wait 0.8
+shot a08-moon
+profile profile
+appearance willow_green
+wait 1
+state
+profile-close
+wait 2
+shot a08-willow
+quit

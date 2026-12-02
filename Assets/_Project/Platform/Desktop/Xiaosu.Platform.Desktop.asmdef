@@ -1,0 +1,7 @@
+{
+  "name": "Xiaosu.Platform.Desktop",
+  "references": [
+    "Xiaosu.Platform"
+  ],
+  "noEngineReferences": false
+}

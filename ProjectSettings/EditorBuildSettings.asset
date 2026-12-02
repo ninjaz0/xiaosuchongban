@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/XiaosuDesktop.unity
+    guid: a97e1fdf8d524458095e4e6eae0d2d16
+  - enabled: 0
     path: Assets/_Project/Scenes/BaselineDemo.unity
     guid: 438a04c94296491d93b97a9fe1c25f45
   m_configObjects: {}
