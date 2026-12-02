@@ -5,6 +5,8 @@
 
 ## 1. 本轮范围
 
+PR #6 的验收范围为 Windows。macOS 的拖动吸附、跟随、回落和真机验收拆至 [FUMI-74](https://multica.ai/fumiao/issues/FUMI-74)。
+
 - `Xiaosu.Platform`（`noEngineReferences` 纯 C#）新增/调整：
   - `IDesktopWindowOverlay`：`Initialize/Tick/IsAttached/StateChanged`；移除无调用点的 `BeginDrag/EndDrag`。
   - `DesktopWindowSettings`、`DesktopWindowEvent`、`WindowInfo`、`DesktopWindowGeometry`、`DesktopWindowMetrics`、`DesktopWindowFactory`。
@@ -57,9 +59,9 @@ New-Item -ItemType Directory "$root\Logs" -Force | Out-Null
 | 9 | 落回后点击宠物 | 占位圆盘闪烁/小跳；前台不变 | 通过 |
 | 10 | `Ctrl+Alt+Q` | 进程退出，无 `UnityCrashHandler64` 残留 | 通过 |
 | 11 | 125% 缩放 | 命中/吸附无偏移；窗口保持 250×250 像素 | 通过 |
-| 12 | 150% / 200% / 100% | 手动切缩放后重启复测；跨屏拖动触发 `WM_DPICHANGED` | 待测（需手动切缩放） |
-| 13 | 双显示器 | 本机无第二屏 | 阻塞 |
-| 14 | macOS | 无 Mac | 阻塞；源码已附 |
+| 12 | 150% / 200% / 100% | 吸附后改变缩放，圆盘底边仍贴住目标顶边 | 100% → 150% 的窗口几何变更已通过 EditMode 模拟验证，真机待测 |
+| 13 | 双显示器 | 把已吸附的目标窗口移到不同缩放的屏幕，再移回，核对圆盘位置和点击命中 | Windows 混合 DPI 真机待测 |
+| 14 | macOS | 单独做打包与真机验收 | [FUMI-74](https://multica.ai/fumiao/issues/FUMI-74) |
 
 ### 本轮实测记录（Windows 11 26200 / 125% / Unity 6000.3.28f1 / URP 17.3.0）
 
@@ -72,6 +74,11 @@ New-Item -ItemType Directory "$root\Logs" -Force | Out-Null
 - 退出：`Ctrl+Alt+Q`，进程退出。
 - 备注：`forceSingleInstance = true`，测试时只运行一个宠物实例；重复启动会出现第二实例的 `Fatal error` 对话框，属预期。
 - `.meta`/场景/材质由 Unity 6.3 生成：`DesktopPetDemo.unity`、`DesktopPetPlaceholder.mat` 及所有新增脚本/文件夹 `.meta` 一并提交。
+
+### DPI 修复复测
+
+- 在 Apple Silicon（macOS 27.2.1）上以 Unity `6000.3.28f1` 执行 `-batchmode -nographics -runTests -testPlatform EditMode`，16/16 通过。
+- 新增的吸附缩放回归用例在修复前复现了偏移。真实 Windows 混合 DPI 跨屏交互和录屏仍待验证。
 
 ## 4. 审查整改对照（PR #6）
 
@@ -131,15 +138,15 @@ $root = (Get-Location).Path
 
 ## 7. 录屏证据
 
-按 CONTRIBUTING「原生交互提供录屏」与 `prd-v0.4.md` 的 M0 要求，Windows 透明/穿透/跟随/落回的实测录屏随 PR #6 以附件/评论形式提供；仓库 `.gitignore` 已排除 `Recordings/`，录屏不随代码入库。
+按 CONTRIBUTING「原生交互提供录屏」的要求，Windows 透明、穿透、跟随和回落的真机录屏待补到 PR #6。仓库 `.gitignore` 已排除 `Recordings/`。
 
 ## 8. 已知风险/未测项
 
 - **URP Alpha Processing**：`PC_RPAsset` 已启用 `m_AllowPostProcessAlphaOutput`；若黑底/整窗透明，检查 URP prefiltering、相机后处理、HDR/MSAA、D3D11、flip model。
 - **Mono/IL2CPP**：`DesktopPetBuild` 固定 Mono；IL2CPP 的 WndProc 反向 P/Invoke 需要另做原生 DLL/AOT。
 - **Unity 6 窗口类名**：默认 `UnityWndClass`；找不到时后端回退同 PID 最大可见窗口。
-- **DPI/多屏**：125% 已测；`WM_DPICHANGED` 与尺寸自愈已实现，150/200/100% 与跨屏拖动待手动复测；双屏无硬件。
-- **macOS**：源码未在 Mac 编译，顶边跟随未接线；`.bundle` 未提交，需 Mac 队友构建并补录屏。
+- **DPI/多屏**：125% 已测。吸附状态下按当前客户区尺寸与位置计算圆盘底边。新增 EditMode 用例模拟客户区从 200×200 到 300×300，确认目标停住后仍会对齐，位置稳定后也不会重复移动。Windows 多屏和混合缩放待真机复测。
+- **macOS**：本 PR 提供窗口适配源码。跟随接入、打包交互和录屏见 [FUMI-74](https://multica.ai/fumiao/issues/FUMI-74)。
 - **M1 衔接**：当前 `SetWindowRgn` 会裁掉圆盘外像素；FUMI-44/M1 接全身 VRM/Live2D 与气泡时需改为整窗 Alpha + 动态分层穿透。
 - **UI 视觉**：FUMI-45 用占位橙色圆盘；正式 VRM/Live2D 由 FUMI-44/M1 接。
 

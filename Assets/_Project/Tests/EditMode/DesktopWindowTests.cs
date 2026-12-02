@@ -159,6 +159,32 @@ namespace Xiaosu.Tests
         }
 
         [Test]
+        public void AttachedPetRealignsAfterDpiResizesItsClientArea()
+        {
+            var harness = new AttachmentHarness();
+            harness.Attach();
+            harness.Tracker.Target.Rect = new WindowRect
+            {
+                Left = 2200, Top = 470, Right = 2900, Bottom = 820
+            };
+            harness.Controller.Tick(0.016f);
+
+            // Moving across monitors can resize the pet after the target has stopped moving.
+            harness.Window.ClientRect = new WindowRect { Right = 300, Bottom = 300 };
+            harness.Window.WindowRect.Right = harness.Window.WindowRect.Left + 300;
+            harness.Window.WindowRect.Bottom = harness.Window.WindowRect.Top + 300;
+            harness.Controller.Tick(0.016f);
+
+            Assert.That(harness.Controller.IsAttached, Is.True);
+            Assert.That(harness.Window.ClientOrigin.X + 150, Is.EqualTo(2500));
+            Assert.That(harness.Window.ClientOrigin.Y + 225, Is.EqualTo(470));
+
+            int moveCount = harness.Window.Moves.Count;
+            harness.Controller.Tick(0.016f);
+            Assert.That(harness.Window.Moves.Count, Is.EqualTo(moveCount));
+        }
+
+        [Test]
         public void LostTargetFallsBackToWorkAreaBottom()
         {
             var harness = new AttachmentHarness();
@@ -175,8 +201,7 @@ namespace Xiaosu.Tests
 
             Assert.That(harness.Events[harness.Events.Count - 1].Type,
                 Is.EqualTo(DesktopWindowEventType.FallCompleted));
-            WindowPoint landed = harness.Window.Moves[harness.Window.Moves.Count - 1];
-            Assert.That(landed.Y, Is.EqualTo(340));
+            Assert.That(harness.Window.ClientOrigin.Y + 150, Is.EqualTo(harness.Tracker.WorkArea.Bottom));
         }
 
         [Test]
@@ -259,12 +284,15 @@ namespace Xiaosu.Tests
             public void MoveTo(int x, int y)
             {
                 Moves.Add(new WindowPoint(x, y));
+                ClientOrigin = new WindowPoint(
+                    ClientOrigin.X + x - WindowRect.Left,
+                    ClientOrigin.Y + y - WindowRect.Top);
                 WindowRect = new WindowRect
                 {
                     Left = x,
                     Top = y,
-                    Right = x + ClientRect.Width,
-                    Bottom = y + ClientRect.Height
+                    Right = x + WindowRect.Width,
+                    Bottom = y + WindowRect.Height
                 };
             }
         }

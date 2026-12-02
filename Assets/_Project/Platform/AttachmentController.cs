@@ -24,11 +24,6 @@ namespace Xiaosu.Platform
         private State _state = State.Free;
         private WindowInfo _target;
         private int _anchorX;
-        private int _centerOffsetX;
-        private int _bottomOffsetY;
-        private int _lastX;
-        private int _lastY;
-        private bool _hasLastPosition;
 
         private float _fallTime;
         private int _fallStartX;
@@ -59,7 +54,6 @@ namespace Xiaosu.Platform
             {
                 IntPtr detached = _state == State.Attached ? _target.Hwnd : IntPtr.Zero;
                 _state = State.Free;
-                _hasLastPosition = false;
                 Raise(DesktopWindowEventType.Detached, "detached by drag", detached);
             }
         }
@@ -87,43 +81,28 @@ namespace Xiaosu.Platform
         private void TryAttach()
         {
             WindowRect windowRect;
-            WindowRect client;
-            WindowPoint clientOrigin;
-            if (!_window.TryGetWindowRect(out windowRect) ||
-                !_window.TryGetClientRect(out client) ||
-                !_window.TryGetClientOrigin(out clientOrigin))
+            WindowPoint discBottom;
+            if (!TryGetPetDiscBottom(out windowRect, out discBottom))
             {
                 return;
             }
 
-            if (client.Width <= 0 || client.Height <= 0) return;
-
-            int petCenterX = clientOrigin.X + client.Width / 2;
-            int petDiscBottom = clientOrigin.Y +
-                DesktopWindowGeometry.PetDiscBottomOffset(client.Height, _settings.HitRadiusRatio);
             int tolerance = (int)Math.Round(_settings.AttachToleranceDip * _window.DpiScale);
 
             WindowInfo target;
             int anchorX;
-            if (!_tracker.TryFindTopEdgeTarget(
-                    new WindowPoint(petCenterX, petDiscBottom),
-                    tolerance,
-                    out target,
-                    out anchorX))
+            if (!_tracker.TryFindTopEdgeTarget(discBottom, tolerance, out target, out anchorX))
             {
                 _state = State.Free;
                 return;
             }
 
-            int deltaX = (target.Rect.Left + anchorX) - petCenterX;
-            int deltaY = target.Rect.Top - petDiscBottom;
+            int deltaX = target.Rect.Left + anchorX - discBottom.X;
+            int deltaY = target.Rect.Top - discBottom.Y;
             _window.MoveTo(windowRect.Left + deltaX, windowRect.Top + deltaY);
 
             _target = target;
             _anchorX = anchorX;
-            _centerOffsetX = petCenterX - windowRect.Left;
-            _bottomOffsetY = petDiscBottom - windowRect.Top;
-            _hasLastPosition = false;
             _state = State.Attached;
 
             Raise(
@@ -156,27 +135,26 @@ namespace Xiaosu.Platform
                 return;
             }
 
-            WindowPoint position = DesktopWindowGeometry.ComputeFollowPosition(
-                targetRect, _anchorX, _centerOffsetX, _bottomOffsetY);
-            _anchorX = DesktopWindowGeometry.ClampAnchor(_anchorX, targetRect.Width);
+            // A DPI change can resize or move the pet independently of the target window.
+            WindowRect windowRect;
+            WindowPoint discBottom;
+            if (!TryGetPetDiscBottom(out windowRect, out discBottom)) return;
 
-            if (!_hasLastPosition || position.X != _lastX || position.Y != _lastY)
+            _anchorX = DesktopWindowGeometry.ClampAnchor(_anchorX, targetRect.Width);
+            WindowPoint position = DesktopWindowGeometry.ComputeFollowPosition(
+                targetRect, _anchorX, discBottom.X - windowRect.Left, discBottom.Y - windowRect.Top);
+
+            if (position.X != windowRect.Left || position.Y != windowRect.Top)
             {
                 _window.MoveTo(position.X, position.Y);
-                _lastX = position.X;
-                _lastY = position.Y;
-                _hasLastPosition = true;
             }
         }
 
         private void StartFall(string reason)
         {
             WindowRect windowRect;
-            WindowRect client;
-            WindowPoint clientOrigin;
-            if (!_window.TryGetWindowRect(out windowRect) ||
-                !_window.TryGetClientRect(out client) ||
-                !_window.TryGetClientOrigin(out clientOrigin))
+            WindowPoint discBottom;
+            if (!TryGetPetDiscBottom(out windowRect, out discBottom))
             {
                 _state = State.Free;
                 return;
@@ -189,19 +167,14 @@ namespace Xiaosu.Platform
                 return;
             }
 
-            int petDiscBottomOffset =
-                (clientOrigin.Y +
-                 DesktopWindowGeometry.PetDiscBottomOffset(client.Height, _settings.HitRadiusRatio)) -
-                windowRect.Top;
             WindowPoint end = DesktopWindowGeometry.ComputeFallEnd(
-                windowRect, work, petDiscBottomOffset);
+                windowRect, work, discBottom.Y - windowRect.Top);
 
             _fallStartX = windowRect.Left;
             _fallStartY = windowRect.Top;
             _fallEndX = end.X;
             _fallEndY = end.Y;
             _fallTime = 0f;
-            _hasLastPosition = false;
             _state = State.Falling;
 
             Raise(DesktopWindowEventType.FallStarted, reason, _target.Hwnd);
@@ -222,9 +195,27 @@ namespace Xiaosu.Platform
             if (t >= 1f)
             {
                 _state = State.Free;
-                _hasLastPosition = false;
                 Raise(DesktopWindowEventType.FallCompleted, "fall complete", IntPtr.Zero);
             }
+        }
+
+        private bool TryGetPetDiscBottom(out WindowRect windowRect, out WindowPoint discBottom)
+        {
+            discBottom = default(WindowPoint);
+            WindowRect client;
+            WindowPoint clientOrigin;
+            if (!_window.TryGetWindowRect(out windowRect) ||
+                !_window.TryGetClientRect(out client) ||
+                client.Width <= 0 || client.Height <= 0 ||
+                !_window.TryGetClientOrigin(out clientOrigin))
+            {
+                return false;
+            }
+
+            discBottom = new WindowPoint(
+                clientOrigin.X + client.Width / 2,
+                clientOrigin.Y + DesktopWindowGeometry.PetDiscBottomOffset(client.Height, _settings.HitRadiusRatio));
+            return true;
         }
 
         private void Raise(DesktopWindowEventType type, string message, IntPtr target)
