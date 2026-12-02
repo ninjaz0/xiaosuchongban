@@ -122,7 +122,8 @@ namespace Xiaosu.CompanionAI.Orchestrator
             {
                 turn.Check();
                 safety = content.Safety.Notice(level, random, out reply);
-                if (safety.PausesPerformance || !Emergency) activeNotice = CopyNotice(safety);
+                if (safety.PausesPerformance) activeNotice = CopyNotice(safety);
+                result.SafetyNotice = CopyNotice(safety);
                 lastClick = null;
             }
             result.ProviderLabel = "本地安全提示";

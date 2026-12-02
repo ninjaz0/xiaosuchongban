@@ -259,7 +259,7 @@ namespace Xiaosu.UI
             UiKit.Show(mutedChip, settings.Muted);
             UiKit.Show(timerChip, focusing);
             RefreshChatHeader();
-            RefreshSafetyBanner();
+            PresentSafetyNotice(snapshot.ActiveSafetyNotice);
             if (IsProfileOpen)
             {
                 if (currentTab == "settings") RefreshSettingsBindings();

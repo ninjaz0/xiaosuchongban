@@ -49,7 +49,8 @@ namespace Xiaosu.CompanionAI.Orchestrator
                     {
                         var safety = content.Safety.Notice(level, random, out _);
                         result.SafetyNotice = CopyNotice(safety);
-                        if (safety.PausesPerformance) { activeNotice = safety; interrupted = DetachTurn(); lastClick = null; }
+                        if (safety.PausesPerformance || !Emergency) activeNotice = safety;
+                        if (safety.PausesPerformance) { interrupted = DetachTurn(); lastClick = null; }
                         note = "";
                     }
                     if (data.Egg.Pet == null) return result;
@@ -64,7 +65,11 @@ namespace Xiaosu.CompanionAI.Orchestrator
                     Save(next, token);
                     result.Saved = true;
                     result.Entry = CompanionData.Copy(entry);
-                    if (result.SafetyNotice != null) result.SafetyNotice.Body += "\n" + content.Safety.mood_note_notice;
+                    if (result.SafetyNotice != null)
+                    {
+                        result.SafetyNotice.Body += "\n" + content.Safety.mood_note_notice;
+                        if (activeNotice?.Id == result.SafetyNotice.Id) activeNotice.Body = result.SafetyNotice.Body;
+                    }
                     return result;
                 }, cancellationToken).ConfigureAwait(false);
             }

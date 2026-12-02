@@ -80,6 +80,7 @@ namespace Xiaosu.UI
     {
         private const float EnterSeconds = 0.16f, ExitSeconds = 0.10f;
         private readonly List<VisualElement> picking = new List<VisualElement>();
+        private readonly List<VisualElement> keyboard = new List<VisualElement>();
         private float level, startLevel, started, duration;
         private bool moving, reduced;
         public bool Visible { get; private set; }
@@ -96,14 +97,12 @@ namespace Xiaosu.UI
             if (visible)
             {
                 RemoveFromClassList("xs-hidden");
-                foreach (var child in picking) child.pickingMode = PickingMode.Position;
-                picking.Clear();
-                SetEnabled(true);
+                RestoreInteraction();
             }
             else
             {
+                if (panel?.focusController?.focusedElement is VisualElement focused && (focused == this || Contains(focused))) focused.Blur();
                 IgnorePicking(this);
-                SetEnabled(false);
             }
             if (reduced) { Finish(); return; }
             startLevel = level;
@@ -120,7 +119,16 @@ namespace Xiaosu.UI
                 picking.Add(element);
                 element.pickingMode = PickingMode.Ignore;
             }
+            if (element.focusable) { keyboard.Add(element); element.focusable = false; }
             for (int i = 0; i < element.hierarchy.childCount; i++) IgnorePicking(element.hierarchy[i]);
+        }
+
+        private void RestoreInteraction()
+        {
+            foreach (var child in picking) child.pickingMode = PickingMode.Position;
+            foreach (var child in keyboard) child.focusable = true;
+            picking.Clear();
+            keyboard.Clear();
         }
 
         public void Tick(float now)
@@ -137,11 +145,7 @@ namespace Xiaosu.UI
             moving = false;
             Paint(Visible ? 1 : 0);
             EnableInClassList("xs-hidden", !Visible);
-            if (!Visible)
-            {
-                foreach (var child in picking) child.pickingMode = PickingMode.Position;
-                picking.Clear();
-            }
+            if (!Visible) RestoreInteraction();
         }
 
         private void Paint(float value)

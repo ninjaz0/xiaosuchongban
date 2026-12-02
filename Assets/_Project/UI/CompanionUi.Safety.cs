@@ -17,34 +17,35 @@ namespace Xiaosu.UI
             top.Add(safetyBanner);
         }
 
-        /// <summary>Shows a safety notice outside the chat (mood journal, or chat closed). Works without any model.</summary>
-        public void ShowGlobalSafety(SafetyNoticeView notice)
-        {
-            if (notice == null) return;
-            shownNotice = notice;
-            safetyBanner.Clear();
-            safetyBanner.Add(BuildSafetyCard(notice, compact: false));
-            UiKit.Show(safetyBanner, true);
-        }
+        // A snapshot, a journal save and a chat delivery can arrive in different frames. The
+        // service owns priority and identity; a callback may only redisplay its current notice.
+        public void SyncSafetyNotice() => PresentSafetyNotice(service?.GetSnapshot().ActiveSafetyNotice);
 
-        private void RefreshSafetyBanner()
+        private void PresentSafetyNotice(SafetyNoticeView notice)
         {
-            var notice = snapshot.ActiveSafetyNotice;
+            if (pinnedEmergencyReply != null && pinnedNoticeId != notice?.Id) ReleasePinnedReply();
+            bool changed = shownNotice?.Id != notice?.Id || shownNotice?.Body != notice?.Body;
+            shownNotice = notice;
             if (notice == null)
             {
-                shownNotice = null;
                 UiKit.Show(safetyBanner, false);
                 ClearInlineSafety();
                 return;
             }
+
             if (IsChatOpen)
             {
                 UiKit.Show(safetyBanner, false);
-                if (notice.PausesPerformance && chatSafetySlot != null && chatSafetySlot.childCount == 0) ShowInlineSafety(notice);
-                return;
+                if (changed || !UiKit.IsShown(chatSafetySlot)) ShowInlineSafety(notice);
             }
-            if (!notice.PausesPerformance && !UiKit.IsShown(safetyBanner)) return;
-            if (shownNotice?.Title != notice.Title || shownNotice?.Body != notice.Body || !UiKit.IsShown(safetyBanner)) ShowGlobalSafety(notice);
+            else
+            {
+                ClearInlineSafety();
+                if (!changed && UiKit.IsShown(safetyBanner)) return;
+                safetyBanner.Clear();
+                safetyBanner.Add(BuildSafetyCard(notice, compact: false));
+                UiKit.Show(safetyBanner, true);
+            }
         }
 
         private VisualElement BuildSafetyCard(SafetyNoticeView notice, bool compact)
@@ -63,11 +64,10 @@ namespace Xiaosu.UI
             }
             var dismiss = UiKit.Button(T("safety.dismiss", "我知道了"), () =>
             {
-                service?.DismissSafetyNotice();
-                shownNotice = null;
-                UiKit.Show(safetyBanner, false);
-                ClearInlineSafety();
+                service?.TryDismissSafetyNotice(notice.Id);
+                SyncSafetyNotice();
             }, "xs-btn-secondary", "xs-btn-small");
+            dismiss.name = "acknowledge-notice";
             dismiss.style.alignSelf = Align.FlexEnd;
             dismiss.style.marginTop = 8;
             card.Add(dismiss);

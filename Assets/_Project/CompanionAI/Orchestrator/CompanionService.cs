@@ -155,7 +155,7 @@ namespace Xiaosu.CompanionAI.Orchestrator
         }
 
         private static SafetyNoticeView CopyNotice(SafetyNoticeView n) => n == null ? null : new SafetyNoticeView {
-            Level = n.Level, Title = n.Title, Body = n.Body, PausesPerformance = n.PausesPerformance,
+            Id = n.Id, Level = n.Level, Title = n.Title, Body = n.Body, PausesPerformance = n.PausesPerformance,
             Contacts = n.Contacts.Select(c => new SafetyContact { Label = c.Label, Number = c.Number }).ToArray() };
 
         public Task ClaimEggAsync(OnboardingAnswers answers, CancellationToken cancellationToken)
@@ -259,6 +259,19 @@ namespace Xiaosu.CompanionAI.Orchestrator
 
         public Task<CompanionReaction> SetMutedAsync(bool muted, CancellationToken cancellationToken) => SetControl(muted, false, cancellationToken);
         public Task<CompanionReaction> SetPausedAsync(bool paused, CancellationToken cancellationToken) => SetControl(paused, true, cancellationToken);
+
+        public bool TryDismissSafetyNotice(string id)
+        {
+            lock (gate)
+            {
+                EnsureAlive();
+                if (string.IsNullOrEmpty(id) || activeNotice?.Id != id) return false;
+                activeNotice = null;
+                ScheduleIdle(clock.Now);
+            }
+            Publish();
+            return true;
+        }
 
         public void DismissSafetyNotice()
         {

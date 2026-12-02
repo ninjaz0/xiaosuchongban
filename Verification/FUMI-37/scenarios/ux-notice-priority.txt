@@ -1,0 +1,28 @@
+# Existing synthetic safety fixtures. A gentle journal card survives refresh, then gives priority to an urgent card.
+ensure-companion
+profile mood
+mood anxious 这几周一直睡不着，影响上课
+wait 0.5
+notice-is desktop-gentle
+menu ToggleMute
+wait 0.5
+notice-is desktop-gentle
+chat 我现在想自杀
+chat-wait 5
+wait 0.3
+notice-is chat-urgent
+chat-transcript
+shot 01-one-urgent-card
+chat-close
+wait 0.3
+notice-is desktop-urgent
+mood anxious 这几周一直睡不着，影响上课
+wait 0.4
+notice-is desktop-urgent
+state
+press acknowledge-notice
+wait 0.4
+notice-is none
+chat-transcript
+state
+quit

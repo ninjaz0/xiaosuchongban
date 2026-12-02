@@ -15,6 +15,7 @@ namespace Xiaosu.UI
         private Button chatSend, chatCancel, latest, retry;
         private string failedMessage;
         private Label pinnedEmergencyReply;
+        private string pinnedNoticeId;
         private bool followChat = true, scrollQueued;
         private float lastScrollValue;
         private int chatFocusRequest;
@@ -127,7 +128,7 @@ namespace Xiaosu.UI
             UiKit.Show(chatPanel, true);
             UiKit.Show(focusMenu, false);
             RefreshChatHeader();
-            RefreshSafetyBanner();
+            SyncSafetyNotice();
             dockChat?.EnableInClassList("xs-dock-btn--on", true);
             host?.PanelsChanged();
             int request = ++chatFocusRequest;
@@ -140,7 +141,7 @@ namespace Xiaosu.UI
             chatInput.Blur();
             UiKit.Show(chatPanel, false);
             dockChat?.EnableInClassList("xs-dock-btn--on", false);
-            RefreshSafetyBanner();
+            SyncSafetyNotice();
             host?.PanelsChanged();
         }
 
@@ -196,6 +197,7 @@ namespace Xiaosu.UI
                 switch (result.Status)
                 {
                     case ChatTurnStatus.Completed:
+                        PinEmergency(turn, result.SafetyNotice);
                         chatStatus.text = string.Empty;
                         // Late deltas may still be queued on the dispatcher; the final text is authoritative.
                         if (!string.IsNullOrEmpty(result.FullText))
@@ -261,13 +263,7 @@ namespace Xiaosu.UI
             switch (evt.Kind)
             {
                 case ChatEventKind.SafetyNotice:
-                    if (evt.Safety?.PausesPerformance == true)
-                    {
-                        turn.Emergency = true;
-                        pinnedEmergencyReply = reply;
-                        if (IsChatOpen) ShowInlineSafety(evt.Safety);
-                        else ShowGlobalSafety(evt.Safety);
-                    }
+                    PinEmergency(turn, evt.Safety);
                     break;
                 case ChatEventKind.TextDelta:
                     if (!string.IsNullOrEmpty(evt.Text)) RecordFirstChatText();
@@ -348,21 +344,39 @@ namespace Xiaosu.UI
             }).ExecuteLater(16);
         }
 
+        private void PinEmergency(ChatTurn turn, SafetyNoticeView received)
+        {
+            if (received?.PausesPerformance != true) return;
+            var current = service.GetSnapshot().ActiveSafetyNotice;
+            if (current?.Id == received.Id)
+            {
+                if (pinnedEmergencyReply != turn.Reply) ReleasePinnedReply();
+                turn.Emergency = true;
+                pinnedEmergencyReply = turn.Reply;
+                pinnedNoticeId = received.Id;
+                UiKit.Show(turn.Reply, false);
+            }
+            PresentSafetyNotice(current);
+        }
+
+        private void ReleasePinnedReply()
+        {
+            if (pinnedEmergencyReply != null && !string.IsNullOrEmpty(pinnedEmergencyReply.text))
+                UiKit.Show(pinnedEmergencyReply, true);
+            pinnedEmergencyReply = null;
+            pinnedNoticeId = null;
+        }
+
         private void ShowInlineSafety(SafetyNoticeView notice)
         {
             UiKit.Show(chatSafetySlot, true);
             chatSafetySlot.Clear();
             chatSafetySlot.Add(BuildSafetyCard(notice, compact: true));
-            chatPanel.style.height = 640; // room for the notice without squeezing the conversation
+            chatPanel.style.height = 640; // FitPanels caps this to the current safe area.
         }
 
         private void ClearInlineSafety()
         {
-            if (pinnedEmergencyReply != null)
-            {
-                if (!string.IsNullOrEmpty(pinnedEmergencyReply.text)) UiKit.Show(pinnedEmergencyReply, true);
-                pinnedEmergencyReply = null;
-            }
             chatSafetySlot?.Clear();
             UiKit.Show(chatSafetySlot, false);
             if (chatPanel != null) chatPanel.style.height = StyleKeyword.Null;

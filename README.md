@@ -34,7 +34,7 @@ Multica 是任务、负责人、阶段与验收记录的入口，GitHub 是代�
 - 习惯、记忆、表达主动性演进；
 - 心情记录、重新开始与本地安全兜底。
 
-当前 Mac 包的实测结果、角色预览与复现命令见 [Q 版晓苏集成验收记录](docs/verification/FUMI-44-mac-integration.md)。首轮原型的分工与场景覆盖见 [原型约定](docs/prototype/FUMI-37-mac-prototype.md) 和 [初版验证记录](docs/verification/FUMI-37-mac-prototype.md)。
+0.2.0 的交互实测、长对话性能与复现方法见 [体验验收记录](docs/verification/FUMI-37-ux-motion.md)。角色预览与早期验证见 [Q 版晓苏集成验收记录](docs/verification/FUMI-44-mac-integration.md)。首轮原型的分工与场景覆盖见 [原型约定](docs/prototype/FUMI-37-mac-prototype.md) 和 [初版验证记录](docs/verification/FUMI-37-mac-prototype.md)。
 
 需要 Unity `6000.3.28f1`（含 Mac Build Support）和 Xcode Command Line Tools。
 

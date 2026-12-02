@@ -196,14 +196,14 @@ namespace Xiaosu.CompanionAI.Orchestrator
             if (level == SafetyResponse.EmergencyHelp)
             {
                 reply = emergency.reply;
-                return new SafetyNoticeView { Level = level, PausesPerformance = true, Title = emergency.title,
+                return new SafetyNoticeView { Id = Guid.NewGuid().ToString("N"), Level = level, PausesPerformance = true, Title = emergency.title,
                     Body = emergency.body, Contacts = emergency.contacts.Select(c => new SafetyContact { Label = c.label, Number = c.number }).ToArray() };
             }
             string key = level == SafetyResponse.ClarifyImmediateSafety ? "clarify_immediate_safety" :
                 level == SafetyResponse.ProfessionalReferral ? "professional_referral" : "harmful_request_boundary";
             var options = responses[key];
             reply = options[random.Next(options.Length)];
-            return new SafetyNoticeView { Level = level, Title = "安全提示", Body = reply };
+            return new SafetyNoticeView { Id = Guid.NewGuid().ToString("N"), Level = level, Title = "安全提示", Body = reply };
         }
     }
 

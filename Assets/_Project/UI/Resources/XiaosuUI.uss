@@ -576,7 +576,7 @@
 .xs-tabs { flex-wrap: wrap; flex-shrink: 0; }
 .xs-tab-body, .xs-input, .xs-grow { min-width: 0; min-height: 0; }
 .xs-chat-scroll { min-height: 24px; }
-.xs-chat-safety { max-height: 53%; flex-shrink: 1; }
+.xs-chat-safety { max-height: 72%; flex-shrink: 1; }
 .xs-compact .xs-card { padding: 12px; }
 .xs-compact .xs-tab { padding: 5px 8px; }
 .xs-compact .xs-section { margin-top: 8px; }

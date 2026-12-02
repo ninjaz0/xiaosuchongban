@@ -61,7 +61,7 @@ namespace Xiaosu.UI
 
         public void SubmitControlForAutomation(string name)
         {
-            var control = root.Q<Button>(name);
+            var control = root.Query<Button>(name).ToList().FirstOrDefault(button => VisibleInTree(button));
             if (control == null || !control.enabledInHierarchy || control.worldBound.width <= 0 || !VisibleInTree(control))
                 throw new InvalidOperationException("Unavailable control: " + name);
             using var submit = NavigationSubmitEvent.GetPooled();
@@ -82,6 +82,24 @@ namespace Xiaosu.UI
             if (field == null || !field.enabledInHierarchy || !VisibleInTree(field)) throw new InvalidOperationException("Unavailable field: " + name);
             field.Focus();
             field.value = value;
+        }
+
+        public void VerifyFieldForAutomation(string name, string value)
+        {
+            var field = root.Q<TextField>(name);
+            if (field == null || !VisibleInTree(field) || field.value != value)
+                throw new InvalidOperationException("The field draft changed: " + name);
+            tabBody.ScrollTo(field);
+        }
+
+        public void VerifyNoticeForAutomation(string expected)
+        {
+            bool inline = UiKit.IsShown(chatSafetySlot), global = UiKit.IsShown(safetyBanner);
+            string location = inline ? "chat" : global ? "desktop" : "none";
+            string actual = inline || global ? location + (shownNotice?.PausesPerformance == true ? "-urgent" : "-gentle") : "none";
+            if (actual != expected || inline && global) throw new InvalidOperationException($"Expected {expected}, found {actual}");
+            if (pinnedEmergencyReply != null && UiKit.IsShown(pinnedEmergencyReply))
+                throw new InvalidOperationException("Urgent reply duplicated the active card.");
         }
 
         public string VerifyLayoutForAutomation()

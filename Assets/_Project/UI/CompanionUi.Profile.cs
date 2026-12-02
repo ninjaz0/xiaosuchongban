@@ -86,7 +86,7 @@ namespace Xiaosu.UI
             UiKit.Show(chatPanel, false);
             dockChat.EnableInClassList("xs-dock-btn--on", false);
             UiKit.Show(profilePanel, true);
-            RefreshSafetyBanner();
+            SyncSafetyNotice();
             UiKit.Show(focusMenu, false);
             SelectTab(currentTab);
             host?.PanelsChanged();
@@ -550,7 +550,7 @@ namespace Xiaosu.UI
             {
                 var result = await service.AddMoodEntryAsync(moodChoice, moodNoteDraft ?? string.Empty, CancellationToken.None);
                 if (moodNoteDraft == submitted) { moodNoteDraft = string.Empty; moodField.SetValueWithoutNotify(string.Empty); }
-                if (result?.SafetyNotice != null) ShowGlobalSafety(result.SafetyNotice);
+                if (result?.SafetyNotice != null) SyncSafetyNotice();
                 else Toast("已记下此刻的心情");
             }
             catch (Exception exception) { Toast(exception.Message); }

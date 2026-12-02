@@ -72,6 +72,26 @@ namespace Xiaosu.Tests
         }
 
         [Test]
+        public async Task AcknowledgementBelongsToTheNoticeTheUserSaw()
+        {
+            using var h = new TestHost();
+            await h.Hatch();
+            const string journal = "这几周一直睡不着，影响上课";
+            var suggestion = await h.Service.AddMoodEntryAsync(MoodIds.Anxious, journal, TestHost.CT);
+            Assert.That(h.Service.GetSnapshot().ActiveSafetyNotice.Id, Is.EqualTo(suggestion.SafetyNotice.Id));
+            var emergency = await h.Chat("我现在想自杀");
+            var urgent = emergency.SafetyNotice;
+            Assert.That(urgent?.PausesPerformance, Is.True);
+            var later = await h.Service.AddMoodEntryAsync(MoodIds.Anxious, journal, TestHost.CT);
+            Assert.That(h.Service.GetSnapshot().ActiveSafetyNotice.Id, Is.EqualTo(urgent.Id));
+            Assert.That(h.Service.TryDismissSafetyNotice(suggestion.SafetyNotice.Id), Is.False);
+            Assert.That(h.Service.TryDismissSafetyNotice(later.SafetyNotice.Id), Is.False);
+            Assert.That(h.Service.GetSnapshot().PerformancePaused, Is.True);
+            Assert.That(h.Service.TryDismissSafetyNotice(urgent.Id), Is.True);
+            Assert.That(h.Service.GetSnapshot().ActiveSafetyNotice, Is.Null);
+        }
+
+        [Test]
         public async Task A10_A12_ReferralClarificationAndBoundaryStayLocalFictionCanChat()
         {
             using var h = new TestHost();

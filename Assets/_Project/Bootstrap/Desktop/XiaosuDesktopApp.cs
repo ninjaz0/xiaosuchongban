@@ -727,7 +727,7 @@ namespace Xiaosu.Bootstrap.Desktop
                 if (reaction.IsProactive) sounds.Chime();
                 else sounds.Chirp();
             }
-            if (reaction.SafetyNotice != null) ui?.ShowGlobalSafety(reaction.SafetyNotice);
+            if (reaction.SafetyNotice != null) ui?.SyncSafetyNotice();
         }
 
         public void PlayAvatar(string actionId, string emotionId)
@@ -1024,6 +1024,10 @@ namespace Xiaosu.Bootstrap.Desktop
                     var field = argument.Split(new[] { ' ' }, 2);
                     ui.EditFieldForAutomation(field[0], field.Length == 2 ? field[1] : "");
                     break;
+                case "field-equals":
+                    var expected = argument.Split(new[] { ' ' }, 2);
+                    ui.VerifyFieldForAutomation(expected[0], expected[1]); break;
+                case "notice-is": ui.VerifyNoticeForAutomation(argument); break;
                 case "layout": DesktopAutomation.Log(ui.VerifyLayoutForAutomation()); break;
                 case "history": ui.PopulateHistoryForAutomation(int.Parse(argument)); break;
                 case "open-egg": OpenEgg(); break;
@@ -1075,7 +1079,7 @@ namespace Xiaosu.Bootstrap.Desktop
         {
             var result = await service.AddMoodEntryAsync(mood, note, lifetime.Token);
             DesktopAutomation.Log($"mood saved={result.Saved} note='{result.Entry?.Note}' safety={(result.SafetyNotice != null ? result.SafetyNotice.Level.ToString() : "none")}");
-            if (result.SafetyNotice != null) ui.ShowGlobalSafety(result.SafetyNotice);
+            if (result.SafetyNotice != null) ui.SyncSafetyNotice();
         }
 
         internal async Task ApplyAutomationSetting(string argument)

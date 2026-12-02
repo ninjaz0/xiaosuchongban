@@ -56,6 +56,9 @@ layout
 shot 06-cloud-choice-before-enabling
 press choice-LocalOpenAiCompatible
 wait 0.25
+field-equals model-url http://127.0.0.1:39117/v1
+field-equals model-name local-draft
+wait 0.35
 shot 07-preserved-local-draft
 menu ToggleMute
 wait 0.2

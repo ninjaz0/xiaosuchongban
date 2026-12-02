@@ -384,6 +384,7 @@ namespace Xiaosu.Core.Companion
 
     public sealed class SafetyNoticeView
     {
+        public string Id { get; set; } = string.Empty;
         public SafetyResponse Level { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Body { get; set; } = string.Empty;
@@ -512,6 +513,7 @@ namespace Xiaosu.Core.Companion
         public ChatTurnStatus Status { get; set; }
         public string FullText { get; set; } = string.Empty;
         public SafetyResponse Safety { get; set; } = SafetyResponse.EverydaySupport;
+        public SafetyNoticeView SafetyNotice { get; set; }
         public bool StopAskingApplied { get; set; }
         public HabitView HabitLearned { get; set; }
         public MemoryView MemorySaved { get; set; }
@@ -627,6 +629,7 @@ namespace Xiaosu.Core.Companion
         CompanionReaction StopFocus();
         /// <summary>The user dismissed the emergency notice; performance may resume.</summary>
         void DismissSafetyNotice();
+        bool TryDismissSafetyNotice(string id);
         CompanionReaction OnQuitRequested();
 
         // growth data under user control --------------------------------------

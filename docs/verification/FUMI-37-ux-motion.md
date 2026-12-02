@@ -19,6 +19,28 @@
 
 macOS 的外观和减弱动态效果设置在运行时生效。减少动态效果时去除浮层位移、破壳摇晃、花瓣、角色大幅动作和坠落过程。联系人和确认控件在窄视口内可以滚动到达。
 
+## 实测结果
+
+2026 年 12 月 2 日，Apple M6、24 GiB、macOS 27.2.1、Unity 6000.3.28f1、Metal。EditMode 72 项通过。应用和原生窗口插件均含 arm64 与 x86_64，应用包通过 `codesign --verify --deep --strict`。正式下载包采用临时签名。Intel 切片只验证了二进制架构。
+
+| 实际视口 | 滚动时间 | 平均 fps | 帧间隔 P95 | 帧间隔 P99 | 最慢一帧 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 320 × 568 | 10 秒 | 59.44 | 17.56 ms | 17.86 ms | 18.40 ms |
+| 390 × 844 | 10 秒 | 59.50 | 17.66 ms | 18.51 ms | 20.78 ms |
+| 1280 × 720 | 10 秒 | 59.50 | 17.58 ms | 18.26 ms | 19.08 ms |
+| 1920 × 1080 桌面 | 10 秒 | 59.50 | 17.54 ms | 17.81 ms | 18.29 ms |
+| 1280 × 720 复测 | 30 秒 | 59.47 | 17.56 ms | 18.03 ms | 19.34 ms |
+
+目标为 60 fps。上表各场均未出现超过 33.34 ms 的帧。早一轮候选的 1280 × 720 测试曾记录 1 帧 72.02 ms。设备负载和其他 Mac 的表现可能不同。
+
+四种尺寸均完成了领蛋、开蛋、聊天、专注、设置、心情、保留／删除记录和取消重置等操作。每种尺寸包含八次活动浮层边界检查，并在切换服务和后台静音刷新后校验模型地址与名称草稿。深浅色和减弱动态效果使用应用内等效设置复测，原生桌面另走系统偏好读取入口。
+
+在自建 AppKit 测试窗口上实测，WindowServer 把透明区域的点击交给底层窗口，点按角色后测试窗口收到了键盘输入。通过 macOS 辅助功能接口选择了晓苏菜单栏的聊天、静音和暂停。模型错误、超时、取消和断流使用本机回环模拟服务。回归时另在独立档案上确认重新开始回到领蛋界面。
+
+独立 GPT 审查发现普通心情提示可能盖住紧急提示。修复后，每条提示都携带临时标识，服务只接受对当前提示的确认。用 `ux-notice-priority.txt` 连续触发两种提示、切换面板并改变设置，六次显示断言通过。紧急卡在 320 × 568 窗口内完整可读，确认后对话中恢复可回看的回复。
+
+手机尺寸在 macOS 播放器中测试。本次未上真机 iOS、Android、Intel Mac 或多显示器，未进行 Apple 公证。
+
 ## 复现
 
 在仓库根目录构建后，执行下面的命令。每次使用新的输出目录，所有场景都写入独立的合成档案。
@@ -30,6 +52,8 @@ XIAOSU_VIEWPORT=390x844 sh Tools/MacPrototype/run-scenario.sh \
   Verification/FUMI-37/scenarios/ux-state-changes.txt /tmp/xiaosu-ux-tall
 XIAOSU_VIEWPORT=1280x720 sh Tools/MacPrototype/run-scenario.sh \
   Verification/FUMI-37/scenarios/ux-state-changes.txt /tmp/xiaosu-ux-wide
+XIAOSU_VIEWPORT=320x568 sh Tools/MacPrototype/run-scenario.sh \
+  Verification/FUMI-37/scenarios/ux-notice-priority.txt /tmp/xiaosu-ux-priority
 sh Tools/MacPrototype/run-local-mock.sh /tmp/xiaosu-ux-model 18763
 ```
 
