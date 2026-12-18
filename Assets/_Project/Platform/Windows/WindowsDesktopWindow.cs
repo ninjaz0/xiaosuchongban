@@ -31,8 +31,15 @@ namespace Xiaosu.Platform.Windows
         private int _regionWidth;
         private int _regionHeight;
         private int _lastStyleCheckTick;
+        private bool _dynamicStyleApplied;
+        private bool _dynamicInteractive;
 
         public event Action<DesktopWindowEvent> StateChanged;
+
+        private bool IsDynamicMode
+        {
+            get { return _settings.HitTestMode == DesktopWindowHitTestMode.Dynamic; }
+        }
 
         public bool IsInitialized
         {
@@ -84,7 +91,11 @@ namespace Xiaosu.Platform.Windows
             ApplyStyles();
             ApplyDwm();
             StabilizeClientSize();
-            if (_clickThrough) ApplyRegion();
+            if (_clickThrough)
+            {
+                if (IsDynamicMode) ApplyDynamicInteractive(false, true);
+                else ApplyRegion();
+            }
             SubclassWindow();
             RegisterQuitHotkey();
 
@@ -134,6 +145,20 @@ namespace Xiaosu.Platform.Windows
             _clickThrough = enabled;
             if (!_initialized) return;
 
+            if (IsDynamicMode)
+            {
+                if (!enabled)
+                {
+                    ApplyDynamicInteractive(true, true);
+                }
+                else
+                {
+                    _dynamicStyleApplied = false;
+                    UpdateDynamicHitTest();
+                }
+                return;
+            }
+
             if (enabled) ApplyRegion();
             else RemoveRegion();
         }
@@ -178,6 +203,27 @@ namespace Xiaosu.Platform.Windows
             if (!NativeMethods.ClientToScreen(_hwnd, ref clientOrigin)) return false;
 
             origin = new WindowPoint(clientOrigin.X, clientOrigin.Y);
+            return true;
+        }
+
+        public bool TryGetPointerNormalized(out float normalizedX, out float normalizedY)
+        {
+            normalizedX = 0f;
+            normalizedY = 0f;
+            if (_hwnd == IntPtr.Zero) return false;
+
+            NativeMethods.RECT client;
+            if (!NativeMethods.GetClientRect(_hwnd, out client) || client.Width <= 0 || client.Height <= 0)
+            {
+                return false;
+            }
+
+            NativeMethods.POINT cursor;
+            if (!NativeMethods.GetCursorPos(out cursor)) return false;
+            if (!NativeMethods.ScreenToClient(_hwnd, ref cursor)) return false;
+
+            normalizedX = cursor.X / (float)client.Width;
+            normalizedY = cursor.Y / (float)client.Height;
             return true;
         }
 
@@ -351,11 +397,12 @@ namespace Xiaosu.Platform.Windows
 
         private void StabilizeClientSize()
         {
-            int target = (int)Math.Round(_settings.WindowSizeDip * DpiScale);
+            int targetWidth = (int)Math.Round(_settings.EffectiveWidthDip * DpiScale);
+            int targetHeight = (int)Math.Round(_settings.EffectiveHeightDip * DpiScale);
             NativeMethods.SetWindowPos(
                 _hwnd,
                 _alwaysOnTop ? NativeMethods.HWND_TOPMOST : NativeMethods.HWND_TOP,
-                0, 0, target, target,
+                0, 0, targetWidth, targetHeight,
                 NativeMethods.SWP_NOMOVE |
                 NativeMethods.SWP_NOACTIVATE |
                 NativeMethods.SWP_FRAMECHANGED |
@@ -442,6 +489,7 @@ namespace Xiaosu.Platform.Windows
                 {
                     ApplyStyles();
                     ApplyDwm();
+                    _dynamicStyleApplied = false;
                 }
             }
 
@@ -449,19 +497,27 @@ namespace Xiaosu.Platform.Windows
             if (!NativeMethods.GetClientRect(_hwnd, out client)) return;
 
             // Unity can re-apply its own (frame-inclusive) window size a frame after
-            // Screen.SetResolution, which leaves the pet window non-square and stretches
-            // the disc. Re-assert the DIP footprint whenever it drifts.
-            int expected = (int)Math.Round(_settings.WindowSizeDip * DpiScale);
-            if (expected > 0 && (client.Width != expected || client.Height != expected))
+            // Screen.SetResolution, which leaves the pet window stretched. Re-assert the
+            // DIP footprint whenever it drifts.
+            int expectedWidth = (int)Math.Round(_settings.EffectiveWidthDip * DpiScale);
+            int expectedHeight = (int)Math.Round(_settings.EffectiveHeightDip * DpiScale);
+            if (expectedWidth > 0 && expectedHeight > 0 &&
+                (client.Width != expectedWidth || client.Height != expectedHeight))
             {
                 Log(string.Format(
                     "enforcing client size {0}x{1} (was {2}x{3})",
-                    expected, expected, client.Width, client.Height));
+                    expectedWidth, expectedHeight, client.Width, client.Height));
                 StabilizeClientSize();
                 if (!NativeMethods.GetClientRect(_hwnd, out client)) return;
             }
 
             if (!_clickThrough) return;
+
+            if (IsDynamicMode)
+            {
+                UpdateDynamicHitTest();
+                return;
+            }
 
             if (client.Width != _regionWidth || client.Height != _regionHeight)
             {
@@ -476,6 +532,66 @@ namespace Xiaosu.Platform.Windows
             {
                 ApplyRegion();
             }
+        }
+
+        /// <summary>
+        /// Dynamic mode: keeps the window click-through on transparent pixels and interactive
+        /// only while the cursor is over the avatar hit region (or a drag is in progress).
+        /// </summary>
+        private void UpdateDynamicHitTest()
+        {
+            if (_hwnd == IntPtr.Zero || !IsDynamicMode) return;
+
+            bool interactive = false;
+            NativeMethods.RECT client;
+            NativeMethods.POINT cursor;
+            if (NativeMethods.GetClientRect(_hwnd, out client) &&
+                client.Width > 0 && client.Height > 0 &&
+                NativeMethods.GetCursorPos(out cursor) &&
+                NativeMethods.ScreenToClient(_hwnd, ref cursor) &&
+                cursor.X >= 0 && cursor.Y >= 0 &&
+                cursor.X < client.Width && cursor.Y < client.Height)
+            {
+                interactive = DesktopWindowGeometry.IsClientPointHit(
+                    _settings, client.Width, client.Height, cursor.X, cursor.Y);
+            }
+
+            // Keep the window interactive while a press captured by our input is held so
+            // dragging the avatar outside its hit region does not drop the capture.
+            if (_input != null && _input.IsPointerDown) interactive = true;
+
+            if (!_dynamicStyleApplied || interactive != _dynamicInteractive)
+            {
+                ApplyDynamicInteractive(interactive, false);
+            }
+        }
+
+        private void ApplyDynamicInteractive(bool interactive, bool force)
+        {
+            if (_hwnd == IntPtr.Zero) return;
+
+            long exStyle = NativeMethods.GetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
+            long updated = exStyle | NativeMethods.WS_EX_LAYERED;
+            if (interactive) updated &= ~NativeMethods.WS_EX_TRANSPARENT;
+            else updated |= NativeMethods.WS_EX_TRANSPARENT;
+
+            if (force || updated != exStyle)
+            {
+                NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(updated));
+                NativeMethods.SetWindowPos(
+                    _hwnd,
+                    IntPtr.Zero,
+                    0, 0, 0, 0,
+                    NativeMethods.SWP_NOMOVE |
+                    NativeMethods.SWP_NOSIZE |
+                    NativeMethods.SWP_NOZORDER |
+                    NativeMethods.SWP_NOACTIVATE |
+                    NativeMethods.SWP_FRAMECHANGED |
+                    NativeMethods.SWP_NOOWNERZORDER);
+            }
+
+            _dynamicInteractive = interactive;
+            _dynamicStyleApplied = true;
         }
 
         private void SubclassWindow()

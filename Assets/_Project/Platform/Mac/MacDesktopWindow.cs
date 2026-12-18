@@ -77,11 +77,12 @@ namespace Xiaosu.Platform.Mac
                 PetRect work;
                 if (petmac_get_work_area(out work) != 0)
                 {
-                    double size = _settings.WindowSizeDip;
+                    double width = _settings.EffectiveWidthDip;
+                    double height = _settings.EffectiveHeightDip;
                     double margin = _settings.InitialMarginDip;
-                    double x = work.x + work.width - size - margin;
-                    double y = work.y + work.height - size - margin;
-                    petmac_set_frame(x, y, size, size);
+                    double x = work.x + work.width - width - margin;
+                    double y = work.y + work.height - height - margin;
+                    petmac_set_frame(x, y, width, height);
                 }
 
                 _ready = true;
@@ -117,6 +118,31 @@ namespace Xiaosu.Platform.Mac
             double dx = cursorX - centerX;
             double dy = cursorY - centerY;
             petmac_set_interactive(dx * dx + dy * dy <= radius * radius ? 1 : 0);
+        }
+
+        public bool TryGetPointerNormalized(out float normalizedX, out float normalizedY)
+        {
+            normalizedX = 0f;
+            normalizedY = 0f;
+            if (!_ready) return false;
+
+            try
+            {
+                double cursorX;
+                double cursorY;
+                petmac_get_cursor(out cursorX, out cursorY);
+
+                PetRect own;
+                if (petmac_get_own_frame(out own) == 0 || own.width <= 0 || own.height <= 0) return false;
+
+                normalizedX = (float)((cursorX - own.x) / own.width);
+                normalizedY = (float)((cursorY - own.y) / own.height);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         public void SetAlwaysOnTop(bool enabled)

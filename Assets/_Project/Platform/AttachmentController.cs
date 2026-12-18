@@ -214,7 +214,8 @@ namespace Xiaosu.Platform
 
             discBottom = new WindowPoint(
                 clientOrigin.X + client.Width / 2,
-                clientOrigin.Y + DesktopWindowGeometry.PetDiscBottomOffset(client.Height, _settings.HitRadiusRatio));
+                clientOrigin.Y + DesktopWindowGeometry.PetBottomOffsetPixels(
+                    client.Height, _window.DpiScale, _settings));
             return true;
         }
 
