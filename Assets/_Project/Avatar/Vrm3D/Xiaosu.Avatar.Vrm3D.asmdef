@@ -1,0 +1,20 @@
+{
+  "name": "Xiaosu.Avatar.Vrm3D",
+  "references": [
+    "Xiaosu.Avatar",
+    "VRM10",
+    "VRM10.MToon10",
+    "UniGLTF",
+    "UniGLTF.Utils",
+    "UniHumanoid"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

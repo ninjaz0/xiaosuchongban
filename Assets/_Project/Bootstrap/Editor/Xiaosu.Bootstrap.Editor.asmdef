@@ -2,7 +2,10 @@
   "name": "Xiaosu.Bootstrap.Editor",
   "references": [
     "Xiaosu.Bootstrap",
-    "Xiaosu.Platform"
+    "Xiaosu.Platform",
+    "VRM10.MToon10",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
   ],
   "includePlatforms": [
     "Editor"

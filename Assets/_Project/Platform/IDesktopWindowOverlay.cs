@@ -18,6 +18,13 @@ namespace Xiaosu.Platform
 
         void Tick(float deltaTime);
 
+        /// <summary>
+        /// Current pointer position normalized against the client rectangle (0..1, y down).
+        /// Values may fall outside 0..1 when the pointer is outside the window. Returns false
+        /// when the platform cannot report a pointer position.
+        /// </summary>
+        bool TryGetPointerNormalized(out float normalizedX, out float normalizedY);
+
         event Action<DesktopWindowEvent> StateChanged;
     }
 }

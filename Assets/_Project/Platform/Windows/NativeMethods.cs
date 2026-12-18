@@ -19,7 +19,9 @@ namespace Xiaosu.Platform.Windows
         internal const long WS_SYSMENU = 0x00080000L;
 
         internal const long WS_EX_TOPMOST = 0x00000008L;
+        internal const long WS_EX_TRANSPARENT = 0x00000020L;
         internal const long WS_EX_TOOLWINDOW = 0x00000080L;
+        internal const long WS_EX_LAYERED = 0x00080000L;
         internal const long WS_EX_NOACTIVATE = 0x08000000L;
         internal const long WS_EX_APPWINDOW = 0x00040000L;
 
@@ -118,6 +120,9 @@ namespace Xiaosu.Platform.Windows
 
         [DllImport("user32.dll")]
         internal static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+
+        [DllImport("user32.dll")]
+        internal static extern bool ScreenToClient(IntPtr hWnd, ref POINT lpPoint);
 
         [DllImport("user32.dll")]
         internal static extern bool GetCursorPos(out POINT lpPoint);

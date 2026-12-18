@@ -1,6 +1,7 @@
 {
   "name": "Xiaosu.Tests.EditMode",
   "references": [
+    "Xiaosu.Avatar",
     "Xiaosu.Bootstrap",
     "Xiaosu.Core",
     "Xiaosu.CompanionAI.LLM",

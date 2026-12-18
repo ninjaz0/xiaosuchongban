@@ -80,5 +80,50 @@ namespace Xiaosu.Platform
         {
             return (int)Math.Round(clientHeight * (0.5f + hitRadiusRatio));
         }
+
+        /// <summary>
+        /// Pet bottom offset from the client top in pixels. Uses the explicit DIP offset
+        /// when configured (full-body avatar), otherwise the legacy disc formula.
+        /// </summary>
+        public static int PetBottomOffsetPixels(int clientHeight, float dpiScale, DesktopWindowSettings settings)
+        {
+            if (settings != null && settings.PetBottomOffsetDip > 0)
+            {
+                if (dpiScale <= 0f) dpiScale = 1f;
+                return (int)Math.Round(settings.PetBottomOffsetDip * dpiScale);
+            }
+
+            float ratio = settings != null ? settings.HitRadiusRatio : 0.25f;
+            return PetDiscBottomOffset(clientHeight, ratio);
+        }
+
+        /// <summary>
+        /// Pure hit test shared by the Windows backend and EditMode tests.
+        /// Dynamic mode delegates to <see cref="DesktopWindowSettings.HitTestClientPixels"/>;
+        /// when no callback is configured it falls back to the legacy circular disc.
+        /// </summary>
+        public static bool IsClientPointHit(
+            DesktopWindowSettings settings,
+            int clientWidth,
+            int clientHeight,
+            float clientX,
+            float clientY)
+        {
+            if (settings == null || clientWidth <= 0 || clientHeight <= 0) return false;
+            if (clientX < 0f || clientY < 0f || clientX >= clientWidth || clientY >= clientHeight) return false;
+
+            if (settings.HitTestMode == DesktopWindowHitTestMode.Dynamic &&
+                settings.HitTestClientPixels != null)
+            {
+                return settings.HitTestClientPixels(clientX, clientY);
+            }
+
+            float cx = clientWidth * 0.5f;
+            float cy = clientHeight * 0.5f;
+            int radius = ComputeHitRadius(clientWidth, clientHeight, settings.HitRadiusRatio);
+            float dx = clientX - cx;
+            float dy = clientY - cy;
+            return dx * dx + dy * dy <= (float)radius * radius;
+        }
     }
 }

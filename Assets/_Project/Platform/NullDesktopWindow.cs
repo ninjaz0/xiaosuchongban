@@ -24,6 +24,13 @@ namespace Xiaosu.Platform
 
         public void Tick(float deltaTime) { }
 
+        public bool TryGetPointerNormalized(out float normalizedX, out float normalizedY)
+        {
+            normalizedX = 0f;
+            normalizedY = 0f;
+            return false;
+        }
+
         public void SetAlwaysOnTop(bool enabled) { }
 
         public void SetClickThrough(bool enabled) { }

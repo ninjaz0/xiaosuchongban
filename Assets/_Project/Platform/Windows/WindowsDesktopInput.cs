@@ -23,6 +23,12 @@ namespace Xiaosu.Platform.Windows
         public event Action DragEnded;
         public event Action QuitRequested;
 
+        /// <summary>True while the left button press captured by this input is still held.</summary>
+        public bool IsPointerDown
+        {
+            get { return _leftDown; }
+        }
+
         public void Initialize(WindowsDesktopWindow window, DesktopWindowSettings settings)
         {
             _window = window;
